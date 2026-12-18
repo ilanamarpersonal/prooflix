@@ -130,18 +130,21 @@ function drawSources(t) {
   });
   SRC.forEach((s, i) => flow([245, 425 + i * 82], [P.ingest.x, 455 + i * 62], t + i * 0.31, 3, 0.5, C.amber, a * 0.9));
 }
-const OUT = ['Your studios', 'ClickHouse', 'Your database'];
+const OUT = ['Your studios', 'Built-in ClickHouse', 'External database'];
+// export goes to one database or the other, so their flows take turns: 1 = the built-in one, 0 = the external one
+const turn = t => Math.max(0, Math.min(1, 0.5 + 4 * Math.sin((t - T.world) * Math.PI / 3)));
 function drawOutputs(t) {
   const a = pop(T.world + 1.6, t, 0.8) * (1 - 0.6 * Math.max(focus.ingest(t), focus.med(t)));
   layer(a, () => {
     txt('YOUR TEAMS', 1822, 413, 16, C.muted, 700, 'center', SANS, 2);
-    OUT.forEach((s, i) => { const y = 466 + i * 82; box(1730, y - 28, 184, 56, 14, C.soft, C.line); txt(s, 1822, y, 20, C.ink, 600, 'center'); });
+    OUT.forEach((s, i) => { const y = 466 + i * 82; box(1730, y - 28, 184, 56, 14, C.soft, i && [turn(t), 1 - turn(t)][i - 1] > 0.5 ? C.gold : C.line); txt(s, 1822, y, 18, C.ink, 600, 'center'); });
+    txt('or', 1822, 589, 16, C.muted, 700, 'center');
   });
-  OUT.forEach((s, i) => flow([P.ins.x + PW, 550], [1730, 466 + i * 82], t + i * 0.3, 2, 0.5, C.gold, a * 0.9));
+  OUT.forEach((s, i) => flow([P.ins.x + PW, 550], [1730, 466 + i * 82], t + i * 0.3, 2, 0.5, C.gold, a * 0.9 * [1, turn(t), 1 - turn(t)][i]));
 }
 
 // --- 1 Ingestion
-const METHODS = [['Databases', 'Oracle · SQL Server · MySQL · PostgreSQL'], ['Change data capture', 'every change, as it happens'],
+const METHODS = [['Databases', 'tables from your database'], ['Change data capture', 'every change, as it happens'],
   ['Kafka streams', 'topics, continuously'], ['Cloud storage', 'files from your account'], ['Shared folders and uploads', 'CSV · JSON · Parquet · Avro']];
 function drawIngest(t) {
   const [p, f, a] = panel('ingest', t, pop(T.world + 0.5, t, 0.7));
@@ -369,10 +372,10 @@ function drawExport(t) {
     box(900, 400, 300, 270, 24, 'rgba(255,201,60,0.14)', C.gold, 2.5);
     txt('GOLD', 1050, 448, 30, C.gold, 800, 'center', SANS, 4);
     for (let i = 0; i < 4; i++) { box(930, 490 + i * 40, 240, 26, 7, `rgba(255,201,60,${0.55 - i * 0.1})`); }
-    [['ClickHouse', 'built in, ready for SQL and BI', 300, T.exp + 0.9], ['Your database', 'the one your teams already use', 770, T.exp + 1.9]].forEach(([n, d, y, at]) => {
-      const a = pop(at, t, 0.5);
+    [['ClickHouse', 'built in, ready for SQL and BI', 300, T.exp + 0.7, T.exp + 2.1], ['Your database', 'an external database you own', 770, T.exp + 2.1, T.end + 9]].forEach(([n, d, y, at, off]) => {
+      const a = pop(at, t, 0.4) * (1 - pop(off, t, 0.4));
       flow([1200, 535], [1430, y], t, 5, 0.9, C.gold, a);
-      layer(0.35 + 0.65 * a, () => {
+      layer(0.55 + 0.45 * a, () => {
         box(1430, y - 95, 400, 190, 24, C.panel, a > 0.5 ? C.orange : C.line, 2.5);
         ctx.strokeStyle = C.amber; ctx.lineWidth = 3; const cx = 1482, cy = y - 4;
         ctx.beginPath(); ctx.ellipse(cx, cy - 22, 24, 9, 0, 0, 7); ctx.moveTo(cx - 24, cy - 22); ctx.lineTo(cx - 24, cy + 22); ctx.ellipse(cx, cy + 22, 24, 9, 0, Math.PI, 0, true); ctx.lineTo(cx + 24, cy - 22); ctx.stroke();
@@ -380,7 +383,8 @@ function drawExport(t) {
       });
     });
   });
-  sideText(t, k, ['Export', 'your results'], ['What the pipelines produce can leave', 'the platform whenever you want it to.'], 'Inside, or to a database you own');
+  layer(k, () => txt('or', 1630, 535, 34, C.muted, 700, 'center'));
+  sideText(t, k, ['Export', 'your results'], ['What the pipelines produce can leave', 'the platform whenever you want it to.'], 'One database: built in, or your own');
 }
 
 function logo(cx, cy, s, a) {

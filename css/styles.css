@@ -151,7 +151,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* Platform diagram: data in, three products inside the system layer, data out */
 .map {
   display: grid;
-  grid-template-columns: 132px 28px minmax(0, 1fr) 28px 132px;
+  grid-template-columns: 132px 28px minmax(0, 1fr) 28px 140px;
   align-items: center;
   margin: 40px 0 0;
 }
@@ -168,6 +168,28 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   background: radial-gradient(circle, var(--orange) 2.7px, transparent 3.2px) 0 0 / 11px 6px repeat-x;
   animation: map-x 0.9s linear infinite;
 }
+.map-arrow-out { display: none; }
+/* each destination gets its own stream of dots */
+.flow-in { position: relative; }
+.flow-in::before {
+  content: ""; position: absolute; right: 100%; top: 50%; width: 22px; height: 6px; margin: -3px 4px 0 0;
+  background: radial-gradient(circle, var(--orange) 2.7px, transparent 3.2px) 0 0 / 11px 6px repeat-x;
+  animation: map-x 0.9s linear infinite;
+}
+/* export goes to one database or the other: the flow takes turns */
+.pick { animation: pick-box 7s linear infinite; }
+.pick::before { animation: map-x 0.9s linear infinite, pick-dots 7s linear infinite; }
+.pick-2 { animation-delay: -3.5s; }
+.pick-2::before { animation-delay: 0s, -3.5s; }
+@keyframes pick-box { 0%, 46% { border-color: var(--orange); } 50%, 96% { border-color: var(--line); } 100% { border-color: var(--orange); } }
+@keyframes pick-dots { 0%, 46% { opacity: 1; } 50%, 96% { opacity: 0; } 100% { opacity: 1; } }
+.map-out { grid-column: 4 / 6; padding-left: 32px; }
+.map-out ul + p { margin-top: 20px; }
+.map-out strong, .map-out small { display: block; line-height: 1.35; }
+.map-out strong { font-weight: 600; color: var(--navy); }
+.map-out small { color: var(--muted); font-size: 0.78rem; }
+.map-side li.or { border: 0; background: none; padding: 0; line-height: 1; }
+.or { color: var(--muted); font-size: 0.88rem; font-weight: 600; text-align: center; line-height: 1; }
 @keyframes map-x { to { background-position-x: 11px; } }
 @keyframes map-y { to { background-position-y: 11px; } }
 .map-core {
@@ -237,11 +259,11 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--orange); outlin
 .studio-shot { margin: 0; }
 .studio-shot img { width: 100%; height: auto; border-radius: 18px; }
 .studio-shot figcaption { margin-top: 8px; color: var(--muted); font-size: 0.88rem; }
-.export { display: grid; grid-template-columns: 1fr 40px 1.5fr; align-items: center; }
+.export { display: grid; grid-template-columns: 1fr 1.5fr; gap: 34px; }
 .export strong { display: block; color: var(--navy); }
-.export span:not(.map-arrow) { color: var(--muted); font-size: 0.92rem; }
-.export-gold { background: #FFF1CC; border: 1px solid #F2C94C; border-radius: var(--radius); padding: 30px 16px; text-align: center; }
-.export-targets { display: grid; gap: 12px; }
+.export span { color: var(--muted); font-size: 0.92rem; }
+.export-gold { display: grid; align-content: center; background: #FFF1CC; border: 1px solid #F2C94C; border-radius: var(--radius); padding: 30px 16px; text-align: center; }
+.export-targets { display: grid; gap: 10px; }
 .export-targets div { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
 
 @media (max-width: 1060px) {
@@ -253,6 +275,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--orange); outlin
     background: radial-gradient(circle, var(--orange) 2.7px, transparent 3.2px) 0 0 / 6px 11px repeat-y;
     animation-name: map-y;
   }
+  .map > .map-arrow-out { display: block; }
+  .map-out { grid-column: 1; padding-left: 0; }
+  .map-out .flow-in::before { display: none; }
+  .map-out ul:last-child { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
   .map-products { grid-template-columns: minmax(0, 1fr); }
   .map-base { grid-column: 1; grid-row: 4; }
   .product { grid-template-columns: 1fr; gap: 26px; }
@@ -263,12 +289,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--orange); outlin
   .map-base { grid-template-columns: 1fr; }
   .map-system strong, .map-base strong { grid-column: 1 / -1; padding: 2px 4px; }
   .map-side ul { grid-template-columns: 1fr 1fr; }
+  .map-out ul:first-of-type { grid-template-columns: 1fr; }
   .features { grid-template-columns: 1fr; gap: 20px; }
   .product { padding: 34px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .map-arrow { animation: none; }
+  .map-arrow, .flow-in::before, .pick { animation: none; }
   .map-product, .btn { transition: none; }
 }
 

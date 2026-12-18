@@ -35,8 +35,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="preload" as="style" href="css/styles.css?v=15">
-  <link rel="stylesheet" href="css/styles.css?v=15">
+  <link rel="preload" as="style" href="css/styles.css?v=18">
+  <link rel="stylesheet" href="css/styles.css?v=18">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -75,7 +75,7 @@
         "Ingestion: Shared folders and file upload",
         "Ingestion: Ingestion flows",
         "Ingestion: Schedules",
-        "Ingestion: Load by date",
+        "Ingestion: Load history",
         "Medallion Pipelines: Bronze, silver and gold layers",
         "Medallion Pipelines: Spark processing",
         "Medallion Pipelines: Pipelines as code",
@@ -233,7 +233,7 @@
         </div>
       </div>
 
-      <figure class="map" aria-label="Diagram: your data flows through Ingestion, Medallion Pipelines and Insights &amp; Action, wrapped by one system layer, running on Kubernetes">
+      <figure class="map" aria-label="Diagram: your data flows through Ingestion, Medallion Pipelines and Insights &amp; Action, wrapped by one system layer, running on Kubernetes. Results go to your studios, and gold data is exported to one database, either the built-in ClickHouse or your own external database">
         <div class="map-side">
           <p>Your data</p>
           <ul><li>Databases</li><li>Files</li><li>Cloud storage</li><li>Live streams</li></ul>
@@ -267,10 +267,16 @@
             </a>
           </div>
         </div>
-        <span class="map-arrow" aria-hidden="true"></span>
-        <div class="map-side">
+        <span class="map-arrow map-arrow-out" aria-hidden="true"></span>
+        <div class="map-side map-out">
           <p>Your teams</p>
-          <ul><li><a href="#studios">Your studios</a></li><li><a href="#export">ClickHouse</a></li><li><a href="#export">Your database</a></li></ul>
+          <ul><li class="flow-in"><a href="#studios">Your studios</a></li></ul>
+          <p>Export to one database</p>
+          <ul>
+            <li class="flow-in pick"><a href="#export"><strong>ClickHouse</strong><small>built-in database</small></a></li>
+            <li class="or">or</li>
+            <li class="flow-in pick pick-2"><a href="#export"><strong>Your database</strong><small>external database</small></a></li>
+          </ul>
         </div>
         <a class="map-base" href="#install">
           <strong>Kubernetes</strong><span>On-premises</span><span>Any cloud computing platform</span>
@@ -286,7 +292,7 @@
         <h2>The whole system in one minute</h2>
         <p class="sub">Follow the data from its source to a decision, and see what each product does along the way.</p>
       </div>
-      <video id="film-video" src="assets/prooflix-products-film.mp4?v=5" poster="assets/prooflix-products-film-poster.jpg?v=5" controls playsinline preload="metadata" width="1920" height="1080" aria-label="One minute film explaining the Prooflix system flow and its three products">
+      <video id="film-video" src="assets/prooflix-products-film.mp4?v=9" poster="assets/prooflix-products-film-poster.jpg?v=5" controls playsinline preload="metadata" width="1920" height="1080" aria-label="One minute film explaining the Prooflix system flow and its three products">
         <track kind="captions" src="assets/prooflix-products-film.vtt?v=5" srclang="en" label="English">
       </video>
       <div class="chapters" role="group" aria-label="Jump to a part of the film">
@@ -315,14 +321,14 @@
           <p>Responsible for getting your data in, from every place it lives.</p>
         </header>
         <dl class="features">
-          <div><dt>Database ingestion</dt><dd>Copies tables from Oracle, SQL Server, MySQL and PostgreSQL. After the first run it brings only new and changed rows.</dd></div>
-          <div><dt>Change data capture</dt><dd>Follows every change in MySQL, PostgreSQL and SQL Server as it happens, so your copy stays current.</dd></div>
+          <div><dt>Database ingestion</dt><dd>Copies tables from your database. After the first run it brings only new and changed rows.</dd></div>
+          <div><dt>Change data capture</dt><dd>Follows every change in your database as it happens, so your copy stays current.</dd></div>
           <div><dt>Kafka streams</dt><dd>Reads topics continuously and stores the events as tables.</dd></div>
           <div><dt>Cloud storage</dt><dd>Loads files from your cloud storage account.</dd></div>
           <div><dt>Shared folders and file upload</dt><dd>Picks up CSV, JSON, Parquet and Avro files from a folder. You can also upload files from your computer.</dd></div>
           <div><dt>Ingestion flows</dt><dd>Chains several steps into one job: load tables, run your own code, then start a pipeline.</dd></div>
-          <div><dt>Schedules</dt><dd>Runs each job every few minutes, daily, weekly or on demand.</dd></div>
-          <div><dt>Load by date</dt><dd>Loads the rows between two dates again. Rows already there are replaced, not duplicated.</dd></div>
+          <div><dt>Schedules</dt><dd>Runs each job based on a predefined schedule.</dd></div>
+          <div><dt>Load history</dt><dd>Loads past data between two dates. Loading overwrites the existing data for those dates.</dd></div>
         </dl>
       </article>
 
@@ -427,16 +433,16 @@
       <div>
         <h2>Export the results where you need them</h2>
         <p class="sub">
-          The gold data your pipelines produce is not locked inside Prooflix. Keep it in the ClickHouse database
-          that comes with the installation, or send it to an external database of your own.
+          The gold data your pipelines produce is not locked inside Prooflix. Choose one database for it: the ClickHouse
+          that comes with the installation, or an external database of your own.
         </p>
       </div>
       <div class="export">
         <div class="export-gold"><strong>Gold data</strong><span>from your pipelines</span></div>
-        <span class="map-arrow" aria-hidden="true"></span>
         <div class="export-targets">
-          <div><strong>Internal ClickHouse</strong><span>Ready for SQL and BI tools, with a read-only user</span></div>
-          <div><strong>External database</strong><span>Written by a step in your pipeline</span></div>
+          <div class="flow-in pick"><strong>Built-in ClickHouse database</strong><span>Ready for SQL and BI tools, with a read-only user</span></div>
+          <p class="or">or</p>
+          <div class="flow-in pick pick-2"><strong>External database</strong><span>Written by a step in your pipeline</span></div>
         </div>
       </div>
     </div>
