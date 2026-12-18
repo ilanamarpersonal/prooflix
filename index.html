@@ -35,8 +35,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="preload" as="style" href="css/styles.css?v=18">
-  <link rel="stylesheet" href="css/styles.css?v=18">
+  <link rel="preload" as="style" href="css/styles.css?v=19">
+  <link rel="stylesheet" href="css/styles.css?v=19">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -451,13 +451,36 @@
   <!-- Why -->
   <section id="why" class="section">
     <div class="container">
-      <div class="section-head">
-        <h2>Everything a hosted data platform gives you, without renting it.</h2>
-        <p class="sub">
-          Managed platforms are a pleasure to start with, yet their cost grows quietly with every user,
-          every query and every gigabyte. Prooflix brings the same workflow home, where your data is free
-          to grow and each day costs dramatically less.
-        </p>
+      <div class="cost-grid" id="cost">
+        <div>
+          <h2>Everything a hosted data platform gives you, without renting it.</h2>
+          <p class="sub">
+            Managed platforms are a pleasure to start with, yet their cost grows quietly with every user,
+            every query and every gigabyte. Prooflix brings the same workflow home, where your data is free
+            to grow and each day costs dramatically less.
+          </p>
+          <p class="why-line"><strong>One installation. Zero usage meter.</strong> Prooflix runs on hardware you
+            already budget for, so adding a team or a pipeline does not add a line to the invoice.</p>
+        </div>
+        <div class="cost-visual" aria-hidden="true">
+          <svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg">
+            <g class="axis">
+              <line x1="50" y1="250" x2="430" y2="250"/>
+              <line x1="50" y1="30" x2="50" y2="250"/>
+              <text x="240" y="282">Users and pipelines over time</text>
+              <text x="-140" y="22" transform="rotate(-90)">Daily cost</text>
+            </g>
+            <path class="line-saas" d="M50 175 C 160 168, 270 130, 430 45"/>
+            <path class="line-prooflix" d="M50 222 L 430 222"/>
+            <g class="legend">
+              <rect x="72" y="40" width="14" height="3" class="sw-saas"/>
+              <text x="94" y="44">Hosted SaaS</text>
+              <rect x="72" y="62" width="14" height="3" class="sw-prooflix"/>
+              <text x="94" y="66">Prooflix</text>
+            </g>
+            <text class="note" x="430" y="296" text-anchor="end">Illustrative</text>
+          </svg>
+        </div>
       </div>
 
       <div class="compare">
@@ -475,7 +498,7 @@
         <div class="compare-col compare-highlight">
           <h3>Prooflix, self-hosted</h3>
           <ul class="list list-check">
-            <li>One installation, flat cost, unlimited users</li>
+            <li>Flat, predictable cost with unlimited users</li>
             <li>Your data stays on storage you control</li>
             <li>No egress charges between your own systems</li>
             <li>Plain Spark and open formats, portable by design</li>
@@ -483,45 +506,6 @@
             <li>Fits the security posture you already have</li>
           </ul>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Cost model -->
-  <section id="cost" class="section section-soft">
-    <div class="container cost-grid">
-      <div>
-        <h2>One installation. Zero usage meter.</h2>
-        <p class="sub">
-          Hosted platforms charge for every unit of compute, every active user and every byte moved.
-          Those costs rise with adoption, so success gets expensive. Prooflix runs on hardware you already
-          budget for, so adding a team or a pipeline does not add a line to the invoice.
-        </p>
-        <ul class="list list-check">
-          <li>No per-user or per-workspace licences</li>
-          <li>No compute credits or runtime surcharge</li>
-          <li>No egress fees inside your own network</li>
-          <li>Predictable spend that finance can plan around</li>
-        </ul>
-      </div>
-      <div class="cost-visual" aria-hidden="true">
-        <svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg">
-          <g class="axis">
-            <line x1="50" y1="250" x2="430" y2="250"/>
-            <line x1="50" y1="30" x2="50" y2="250"/>
-            <text x="240" y="282">Users and pipelines over time</text>
-            <text x="-140" y="22" transform="rotate(-90)">Monthly cost</text>
-          </g>
-          <path class="line-saas" d="M50 230 C 150 220, 250 170, 430 60"/>
-          <path class="line-prooflix" d="M50 150 L 430 150"/>
-          <g class="legend">
-            <rect x="300" y="40" width="14" height="3" class="sw-saas"/>
-            <text x="322" y="44">Hosted SaaS</text>
-            <rect x="300" y="62" width="14" height="3" class="sw-prooflix"/>
-            <text x="322" y="66">Prooflix</text>
-          </g>
-          <text class="note" x="430" y="296" text-anchor="end">Illustrative</text>
-        </svg>
       </div>
     </div>
   </section>

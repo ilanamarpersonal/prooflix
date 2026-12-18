@@ -336,6 +336,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--orange); outlin
   align-items: center;
 }
 .cost-grid .list { margin-top: 22px; }
+.why-line { margin-top: 18px; }
+.why-line strong { display: block; color: var(--navy); font-size: 1.15rem; margin-bottom: 4px; }
+#why .compare { margin-top: 48px; }
 .cost-visual {
   background: #fff;
   border: 1px solid var(--line);
