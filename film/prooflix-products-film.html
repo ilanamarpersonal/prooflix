@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prooflix Film: one complete data platform</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #050B20; }
+  body { display: grid; place-items: center; }
+  canvas { width: min(100vw, calc(100vh * 16 / 9)); height: auto; aspect-ratio: 16 / 9; display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Prooflix: 60 second film. Every frame is a pure function of time t (seconds), so the same
+// code drives live playback (open this file) and frame-exact MP4 rendering (node render.mjs).
+const W = 1920, H = 1080, DURATION = 60, FPS = 30;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const C = {
+  bg0: '#0B183F', bg1: '#050B20', ink: '#F4F6FB', muted: '#9AA4C0', line: 'rgba(255,255,255,0.16)',
+  soft: 'rgba(255,255,255,0.06)', panel: '#101C45',
+  orange: '#FF7900', amber: '#FFB80B', deep: '#FF4306', green: '#3DDC97', red: '#FF6B6B',
+  bronze: '#D08A4A', silver: '#C9D2DF', gold: '#FFC93C'
+};
+const SANS = '-apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
+const MONO = 'Menlo, "SF Mono", Consolas, monospace';
+const MARK = new Path2D('M 251 36 L 233 24 L 217 18 L 196 14 L 28 14 L 16 18 L 11 23 L 7 33 L 7 77 L 11 82 L 15 84 L 188 84 L 197 88 L 203 94 L 207 102 L 208 110 L 206 117 L 202 124 L 195 130 L 186 133 L 51 133 L 40 136 L 26 144 L 18 152 L 11 162 L 6 178 L 6 293 L 5 295 L 8 299 L 12 299 L 32 280 L 93 225 L 98 216 L 100 209 L 100 203 L 102 201 L 195 201 L 203 200 L 221 195 L 241 185 L 251 178 L 265 164 L 275 150 L 283 130 L 286 111 L 285 94 L 280 76 L 275 65 L 264 49 Z');
+
+// ---------- helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const out = u => 1 - Math.pow(1 - u, 3);
+const sm = (a, b, t) => ease(clamp((t - a) / (b - a)));
+const pop = (a, t, d = 0.5) => out(clamp((t - a) / d));
+const frac = x => x - Math.floor(x);
+const win = (t, a, b, f = 0.5) => sm(a, a + f, t) * (1 - sm(b - f, b, t));
+
+function layer(alpha, fn) { if (alpha <= 0.005) return; ctx.save(); ctx.globalAlpha *= alpha; fn(); ctx.restore(); }
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function box(x, y, w, h, r, fill, stroke, lw = 1.5) {
+  rr(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function txt(s, x, y, size, color, weight = 400, align = 'left', font = SANS, spacing = 0) {
+  ctx.font = `${weight} ${size}px ${font}`;
+  ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.letterSpacing = spacing + 'px'; ctx.fillText(s, x, y); ctx.letterSpacing = '0px';
+}
+function dot(x, y, r, color, glow = 10) {
+  ctx.save(); ctx.shadowColor = color; ctx.shadowBlur = glow; ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+function tick(x, y, s, color, lw = 3) {
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(x - s, y); ctx.lineTo(x - s * 0.25, y + s * 0.7); ctx.lineTo(x + s, y - s * 0.75); ctx.stroke();
+}
+function brand(x0, y0, x1, y1) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  g.addColorStop(0, C.amber); g.addColorStop(0.45, C.orange); g.addColorStop(1, C.deep); return g;
+}
+// particles along a curve
+function flow(p0, p3, t, n, speed, color, alpha) {
+  if (alpha <= 0.01) return;
+  const mx = (p0[0] + p3[0]) / 2, at = u => {
+    const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u;
+    return [a * p0[0] + b * mx + c * mx + d * p3[0], a * p0[1] + b * p0[1] + c * p3[1] + d * p3[1]];
+  };
+  layer(alpha * 0.4, () => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(...p0);
+    ctx.bezierCurveTo(mx, p0[1], mx, p3[1], ...p3); ctx.stroke();
+  });
+  layer(alpha, () => { for (let k = 0; k < n; k++) { const [x, y] = at(frac(t * speed + k / n)); dot(x, y, 4, color, 12); } });
+}
+
+// ---------- timeline (matches voice-60/lines.txt) ----------
+const T = { world: 3.9, ingest: 8.2, med: 17.0, ins: 25.3, sys: 34.2, inst: 42.0, studio: 47.9, exp: 52.2, end: 56.1 };
+// when each product is the subject (0..1): neighbours dim while one of them is
+const focus = {
+  ingest: t => win(t, T.ingest, T.med + 0.4, 0.8),
+  med: t => win(t, T.med, T.ins + 0.4, 0.8),
+  ins: t => win(t, T.ins, T.sys + 0.4, 0.8)
+};
+const anyFocus = t => Math.max(focus.ingest(t), focus.med(t), focus.ins(t));
+
+// ---------- world: the same diagram as the website ----------
+const PY = 330, PW = 420, PH = 440;
+const P = { ingest: { x: 320, n: '1', name: 'Ingestion', sub: 'Brings the data in' },
+  med: { x: 780, n: '2', name: 'Medallion Pipelines', sub: 'Turns raw data into real data' },
+  ins: { x: 1240, n: '3', name: 'Insights & Action', sub: 'Investigates, explains and acts' } };
+const FR = { x: 285, y: 150, w: 1410, h: 645 };
+
+// camera keys: [t, world x, world y, zoom, screen x that point sits at, screen y]
+const ZM = 1.9, SX = 1340, SY = 540;
+const CAM = [
+  [0, 985, 520, 0.95, 960, 500], [T.ingest - 0.3, 985, 520, 0.95, 960, 500],
+  [T.ingest + 1.1, 530, 550, ZM, SX, SY], [T.med - 0.3, 530, 550, ZM, SX, SY],
+  [T.med + 1.0, 990, 550, ZM, SX, SY], [T.ins - 0.3, 990, 550, ZM, SX, SY],
+  [T.ins + 1.0, 1450, 550, ZM, SX, SY], [T.sys - 0.4, 1450, 550, ZM, SX, SY],
+  [T.sys + 1.1, 985, 525, 0.98, 960, 508], [DURATION, 985, 525, 0.98, 960, 508]
+];
+function camera(t) {
+  let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
+  const a = CAM[i], b = CAM[i + 1], u = ease(clamp((t - a[0]) / (b[0] - a[0])));
+  return [1, 2, 3, 4, 5].map(k => lerp(a[k], b[k], u));
+}
+
+function panel(key, t, appear) {
+  const p = P[key], f = focus[key](t), dim = 1 - 0.72 * Math.max(0, anyFocus(t) - f);
+  return [p, f, appear * dim];
+}
+function panelFrame(p, f) {
+  box(p.x, PY, PW, PH, 22, C.panel, f > 0.3 ? `rgba(255,121,0,${0.3 + 0.6 * f})` : C.line, 2);
+  box(p.x + 20, PY + 20, 38, 38, 10, C.orange);
+  txt(p.n, p.x + 39, PY + 40, 22, C.bg0, 800, 'center');
+  txt(p.name, p.x + 72, PY + 32, 25, C.ink, 750);
+  txt(p.sub, p.x + 72, PY + 57, 15.5, C.muted, 500);
+}
+
+// --- sources and outputs
+const SRC = ['Databases', 'Files', 'Cloud storage', 'Live streams'];
+function drawSources(t) {
+  const a = pop(T.world + 0.2, t, 0.8) * (1 - 0.6 * Math.max(focus.med(t), focus.ins(t)));
+  layer(a, () => {
+    txt('YOUR DATA', 150, 372, 16, C.muted, 700, 'center', SANS, 2);
+    SRC.forEach((s, i) => { const y = 425 + i * 82; box(55, y - 28, 190, 56, 14, C.soft, C.line); txt(s, 150, y, 20, C.ink, 600, 'center'); });
+  });
+  SRC.forEach((s, i) => flow([245, 425 + i * 82], [P.ingest.x, 455 + i * 62], t + i * 0.31, 3, 0.5, C.amber, a * 0.9));
+}
+const OUT = ['Your studios', 'ClickHouse', 'Your database'];
+function drawOutputs(t) {
+  const a = pop(T.world + 1.6, t, 0.8) * (1 - 0.6 * Math.max(focus.ingest(t), focus.med(t)));
+  layer(a, () => {
+    txt('YOUR TEAMS', 1822, 413, 16, C.muted, 700, 'center', SANS, 2);
+    OUT.forEach((s, i) => { const y = 466 + i * 82; box(1730, y - 28, 184, 56, 14, C.soft, C.line); txt(s, 1822, y, 20, C.ink, 600, 'center'); });
+  });
+  OUT.forEach((s, i) => flow([P.ins.x + PW, 550], [1730, 466 + i * 82], t + i * 0.3, 2, 0.5, C.gold, a * 0.9));
+}
+
+// --- 1 Ingestion
+const METHODS = [['Databases', 'Oracle · SQL Server · MySQL · PostgreSQL'], ['Change data capture', 'every change, as it happens'],
+  ['Kafka streams', 'topics, continuously'], ['Cloud storage', 'files from your account'], ['Shared folders and uploads', 'CSV · JSON · Parquet · Avro']];
+function drawIngest(t) {
+  const [p, f, a] = panel('ingest', t, pop(T.world + 0.5, t, 0.7));
+  layer(a, () => {
+    panelFrame(p, f);
+    METHODS.forEach(([m, d], i) => {
+      const y = PY + 112 + i * 60, on = T.ingest + 1.2 + i * 0.75, hot = f > 0 ? pop(on, t, 0.4) : 0;
+      box(p.x + 20, y - 25, PW - 40, 51, 12, hot > 0.5 ? 'rgba(255,121,0,0.13)' : C.soft, hot > 0.5 ? 'rgba(255,121,0,0.55)' : C.line, 1.2);
+      dot(p.x + 42, y, 5, hot > 0.5 ? C.green : C.muted, 10 * hot);
+      txt(m, p.x + 60, y - 9, 17, C.ink, 650); txt(d, p.x + 60, y + 11, 13, C.muted, 500);
+      for (let b = 0; b < 6; b++) {
+        const h = 4 + 18 * (0.25 + 0.75 * hot) * (0.5 + 0.5 * Math.sin(t * 5 + b * 1.4 + i * 2));
+        ctx.fillStyle = hot > 0.5 ? C.orange : 'rgba(255,255,255,0.25)'; ctx.fillRect(p.x + PW - 88 + b * 9, y + 11 - h, 5, h);
+      }
+    });
+    txt('On a schedule, or continuously', p.x + PW / 2, PY + PH - 23, 16, C.amber, 650, 'center');
+  });
+  flow([p.x + PW, 550], [P.med.x, 550], t, 3, 1.1, C.orange, a * 0.9);
+}
+
+// --- 2 Medallion: the same records, getting better at each layer
+function drawMed(t) {
+  const [p, f, a] = panel('med', t, pop(T.world + 0.9, t, 0.7));
+  const s0 = T.med + 1.2, st = k => f > 0 ? pop(s0 + k, t, 0.5) : (t < T.med ? 0.55 : 1);
+  layer(a, () => {
+    panelFrame(p, f);
+    const X = p.x + 20, w = PW - 40;
+    const lay = (y, h, col, name, desc, k) => {
+      layer(0.45 + 0.55 * k, () => {
+        const g = ctx.createLinearGradient(X, y, X + w, y + h); g.addColorStop(0, col + '38'); g.addColorStop(1, col + '0C');
+        box(X, y, w, h, 14, g, col, 1.6);
+        txt(name, X + 16, y + 20, 15, col, 800, 'left', SANS, 2); txt(desc, X + w - 16, y + 20, 14, C.muted, 500, 'right');
+      });
+    };
+    const kb = st(0), ks = st(2.3), kg = st(4.0);
+    lay(PY + 82, 108, C.bronze, 'BRONZE', 'raw, as it arrived', kb);
+    lay(PY + 204, 94, C.silver, 'SILVER', 'cleaned and checked', ks);
+    lay(PY + 312, 108, C.gold, 'GOLD', 'ready for decisions', kg);
+    layer(kb, () => [['jOHN  smith', '12/3/26', '1200,5'], ['jOHN  smith', '12/3/26', '1200,5'], ['ANNA lee', '4-12-26', '88']].forEach((r, i) => {
+      const y = PY + 128 + i * 21;
+      r.forEach((v, j) => txt(v, X + 16 + [0, 150, 270][j], y, 14.5, '#E9C6A6', 500, 'left', MONO));
+      const strike = f > 0 ? sm(s0 + 1.6, s0 + 2.1, t) : 1;
+      if (i === 1) { ctx.strokeStyle = C.red; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X + 14, y); ctx.lineTo(X + 14 + 330 * strike, y); ctx.stroke(); }
+    }));
+    layer(ks, () => [['John Smith', '2026-12-03', '1,200.50'], ['Anna Lee', '2026-12-04', '88.00']].forEach((r, i) => {
+      const y = PY + 249 + i * 25;
+      r.forEach((v, j) => txt(v, X + 16 + [0, 130, 250][j], y, 15, C.ink, 500, 'left', MONO)); tick(X + w - 24, y, 6, C.green, 2.5);
+    }));
+    layer(kg, () => {
+      txt('Sales by region', X + 16, PY + 356, 15, C.ink, 600); txt('business · defence · research', X + 16, PY + 392, 13, C.muted, 500);
+      [0.5, 0.72, 0.42, 0.95, 0.63].forEach((v, i) => {
+        const h = 62 * v * (f > 0 ? pop(s0 + 4.1 + i * 0.12, t, 0.6) : 1);
+        ctx.fillStyle = C.gold; rr(X + 228 + i * 28, PY + 408 - h, 18, h, 4); ctx.fill();
+      });
+    });
+    // records falling from layer to layer
+    if (f > 0.1) for (const [k, y0, col] of [[1.6, PY + 190, C.bronze], [3.4, PY + 298, C.silver]]) {
+      const u = clamp((t - s0 - k) / 0.8); if (u > 0 && u < 1) for (let i = 0; i < 5; i++) dot(X + 60 + i * 64, y0 + 14 * frac(u * 2 + i * 0.2), 4, col, 12);
+    }
+  });
+  flow([p.x + PW, 550], [P.ins.x, 550], t, 3, 1.1, C.gold, a * 0.9);
+}
+
+// --- 3 Insights & Action: question, checked answer, rule, action
+const Q = 'Which regions grew this month?';
+function drawInsight(t) {
+  const [p, f, a] = panel('ins', t, pop(T.world + 1.3, t, 0.7));
+  const s0 = T.ins + 1.6, on = (k, d = 0.5) => f > 0 ? pop(s0 + k, t, d) : (t < T.ins ? 0.6 : 1);
+  layer(a, () => {
+    panelFrame(p, f);
+    const X = p.x + 20, w = PW - 40;
+    box(X, PY + 82, w, 46, 23, 'rgba(255,255,255,0.1)', C.amber, 1.6);
+    ctx.strokeStyle = C.amber; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X + 24, PY + 103, 7, 0, 7); ctx.moveTo(X + 29, PY + 109); ctx.lineTo(X + 34, PY + 114); ctx.stroke();
+    const n = f > 0 ? Math.floor(clamp((t - s0) / 1.5) * Q.length) : Q.length;
+    txt(Q.slice(0, n), X + 46, PY + 106, 17, C.ink, 550);
+    layer(on(1.8), () => {
+      box(X, PY + 140, w, 132, 14, C.soft, C.line);
+      txt('North grew most, up 24%.', X + 16, PY + 162, 17, C.ink, 650);
+      box(X + w - 92, PY + 150, 78, 24, 12, 'rgba(61,220,151,0.16)'); tick(X + w - 78, PY + 162, 5, C.green, 2.2); txt('Source', X + w - 66, PY + 162, 13, C.green, 650);
+      [['North', 0.95], ['East', 0.62], ['West', 0.4]].forEach(([r, v], i) => {
+        const y = PY + 192 + i * 26; txt(r, X + 16, y, 14, C.muted, 550);
+        box(X + 72, y - 8, 285 * v * on(2 + i * 0.15, 0.7), 16, 5, i ? 'rgba(255,184,11,0.5)' : C.amber);
+      });
+    });
+    layer(on(4.6), () => {
+      box(X, PY + 284, w, 56, 14, 'rgba(255,121,0,0.12)', 'rgba(255,121,0,0.6)', 1.6);
+      box(X + 14, PY + 299, 56, 26, 8, C.orange); txt('RULE', X + 42, PY + 312, 14, C.bg0, 800, 'center');
+      txt('When stock falls below 100', X + 84, PY + 312, 17, C.ink, 600);
+    });
+    const act = on(5.8);
+    if (act > 0) { ctx.strokeStyle = C.orange; ctx.lineWidth = 2.5; layer(act, () => { ctx.beginPath(); ctx.moveTo(X + 42, PY + 341); ctx.lineTo(X + 42, PY + 357); ctx.stroke(); }); }
+    layer(act, () => {
+      box(X, PY + 358, w, 62, 14, 'rgba(61,220,151,0.12)', 'rgba(61,220,151,0.6)', 1.6);
+      dot(X + 42, PY + 389, 14, C.green, 10); tick(X + 42, PY + 389, 6, C.bg0, 3);
+      txt('Marked for reorder', X + 84, PY + 379, 17, C.ink, 650); txt('and the supply team is notified', X + 84, PY + 401, 14.5, C.muted, 500);
+    });
+  });
+}
+
+// --- the system layer wrapped around the products
+const SYS = ['Overview', 'User management', 'Alerts', 'CPU and memory'];
+function drawSystem(t) {
+  const base = 1 - 0.75 * anyFocus(t), d = sm(T.world + 1.7, T.world + 3.2, t), hot = win(t, T.sys + 0.6, T.inst + 0.6, 0.8);
+  if (d <= 0) return;
+  layer(base, () => {
+    ctx.save(); const len = 2 * (FR.w + FR.h);
+    if (d < 1) ctx.setLineDash([len * d, len]);
+    ctx.shadowColor = C.orange; ctx.shadowBlur = 34 * hot;
+    rr(FR.x, FR.y, FR.w, FR.h, 30); ctx.strokeStyle = brand(FR.x, FR.y, FR.x + FR.w, FR.y + FR.h); ctx.lineWidth = 3 + 2 * hot; ctx.stroke();
+    ctx.restore();
+    layer(sm(T.world + 2.6, T.world + 3.4, t), () => {
+      txt('SYSTEM LAYER', FR.x + 35, FR.y + 27, 16, C.amber, 800, 'left', SANS, 2);
+      SYS.forEach((s, i) => {
+        // order of the narration: users, alerts, CPU and memory; the overview ties them together
+        const k = hot * pop(T.sys + [6.2, 2.3, 3.9, 5.1][i], t, 0.5);
+        const w = 327, x = FR.x + 35 + i * 338, y = FR.y + 48, h = 110;
+        box(x, y, w, h, 16, k > 0.3 ? 'rgba(255,121,0,0.16)' : C.panel, k > 0.3 ? C.orange : C.line, 1.6);
+        txt(s, x + 18, y + 27, 21, C.ink, 700);
+        if (i === 0) { const c = hot > 0.3 && t > T.sys + 2.3 + 1.6 ? C.amber : C.green; dot(x + 27, y + 72, 7, c, 14); txt(c === C.amber ? '1 thing needs a look' : "Everything's running", x + 46, y + 73, 18, c, 600); }
+        if (i === 1) [['A', C.orange], ['B', C.amber], ['C', C.silver]].forEach(([u, c], j) => {
+          ctx.globalAlpha = 1; dot(x + 34 + j * 94, y + 73, 16, c, 0); txt(u, x + 34 + j * 94, y + 74, 16, C.bg0, 800, 'center');
+          txt(['Admin', 'User', 'User'][j], x + 56 + j * 94, y + 74, 15, C.muted, 550);
+        });
+        if (i === 2) {
+          const bad = k > 0.2;
+          box(x + 16, y + 50, w - 32, 46, 11, bad ? 'rgba(255,107,107,0.2)' : C.soft, bad ? C.red : C.line, 1.4);
+          dot(x + 36, y + 73, 6, bad ? C.red : C.muted, bad ? 8 + 8 * Math.sin(t * 8) : 0);
+          txt(bad ? 'Pipeline failed, team told' : 'No open alerts', x + 54, y + 74, 17, C.ink, 600);
+        }
+        if (i === 3) [['CPU', 0.46], ['Mem', 0.64]].forEach(([n, v], j) => {
+          const yy = y + 60 + j * 26, u = v + 0.1 * Math.sin(t * 1.7 + j * 2);
+          txt(n, x + 18, yy, 15, C.muted, 600); box(x + 62, yy - 6, 200, 12, 6, 'rgba(255,255,255,0.12)'); box(x + 62, yy - 6, 200 * u, 12, 6, j ? C.amber : C.green);
+          txt(Math.round(u * 100) + '%', x + w - 16, yy, 15, C.ink, 600, 'right');
+        });
+      });
+    });
+  });
+}
+
+// --- where it runs
+const PLAT = [['On-premises', 0, 425, 2.1], ['Any cloud computing platform', 441, 719, 3.3]]; // label, x, width, when it lights up
+function drawPlatform(t) {
+  const a = pop(T.world + 2.8, t, 0.7) * (1 - 0.8 * anyFocus(t)), hot = win(t, T.inst + 0.3, T.studio + 0.8, 0.6);
+  layer(a, () => {
+    const y = FR.y + FR.h + 22, h = 84;
+    box(FR.x, y, FR.w, h, 22, hot > 0.3 ? 'rgba(255,121,0,0.12)' : C.soft, hot > 0.3 ? C.orange : C.line, 2);
+    txt('Kubernetes', FR.x + 35, y + h / 2, 25, C.ink, 750);
+    PLAT.forEach(([s, dx, w, at]) => {
+      const k = hot * pop(T.inst + at, t, 0.4), x = FR.x + 225 + dx;
+      box(x, y + 15, w, h - 30, 14, k > 0.3 ? C.orange : 'rgba(255,255,255,0.07)', k > 0.3 ? null : C.line);
+      txt(s, x + w / 2, y + h / 2, 21, k > 0.3 ? C.bg0 : C.ink, 700, 'center');
+    });
+  });
+}
+
+// ---------- screen overlays ----------
+function background() {
+  const g = ctx.createRadialGradient(W / 2, H * 0.42, 100, W / 2, H / 2, W * 0.75);
+  g.addColorStop(0, C.bg0); g.addColorStop(1, C.bg1); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+// product scenes: the story on the left, the product itself on the right
+function side(t, a, b, n, title, lead, points) {
+  const k = win(t, a + 0.5, b + 0.1, 0.5); if (k <= 0) return;
+  layer(win(t, a, b + 0.4, 0.7), () => {
+    const g = ctx.createLinearGradient(0, 0, 930, 0);
+    g.addColorStop(0, '#071031'); g.addColorStop(0.86, '#071031'); g.addColorStop(1, 'rgba(7,16,49,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 930, H);
+  });
+  layer(k, () => {
+    if (n) { box(110, 250, 64, 64, 16, C.orange); txt(n, 142, 283, 36, C.bg0, 800, 'center'); }
+    title.forEach((s, i) => txt(s, 110, 375 + i * 76, 70, C.ink, 800, 'left', SANS, -1.5));
+    const y0 = 375 + title.length * 76;
+    lead.forEach((s, i) => txt(s, 110, y0 + i * 42, 31, C.muted, 500));
+    const y1 = y0 + lead.length * 42 + 42;
+    points.forEach(([at, s], i) => layer(pop(at, t, 0.5), () => { tick(124, y1 + i * 58, 10, C.orange, 4.5); txt(s, 158, y1 + i * 58, 30, C.ink, 600); }));
+  });
+}
+function caption(t, a, b, title, sub) {
+  const k = win(t, a, b, 0.5); if (k <= 0) return;
+  layer(k, () => { txt(title, W / 2, 965 + (1 - k) * 14, 50, C.ink, 800, 'center', SANS, -0.5); txt(sub, W / 2, 1022 + (1 - k) * 14, 28, C.muted, 500, 'center'); });
+}
+function shade(a) { layer(a, () => { background(); }); }
+
+// studio: widgets land on a board, then it is opened by the team
+function drawStudio(t) {
+  const k = win(t, T.studio, T.exp + 0.3, 0.5); if (k <= 0) return;
+  shade(k);
+  layer(k, () => {
+    const x = 900, y = 190, w = 910, h = 700, s = T.studio + 0.7, at = i => pop(s + i * 0.42, t, 0.5);
+    box(x, y, w, h, 26, C.panel, C.line, 2);
+    txt('Supply studio', x + 34, y + 44, 28, C.ink, 750);
+    const shared = pop(s + 2.3, t, 0.4);
+    box(x + w - 176, y + 22, 144, 44, 12, shared > 0.5 ? C.green : C.orange); txt(shared > 0.5 ? 'Shared' : 'Save', x + w - 104, y + 45, 21, C.bg0, 750, 'center');
+    const wd = (i, wx, wy, ww, wh, fn) => layer(at(i), () => {
+      const o = (1 - at(i)) * 46; ctx.translate(0, -o);
+      box(x + wx, y + wy, ww, wh, 16, '#17255A', at(i) < 0.97 ? C.orange : C.line, 2); fn(x + wx, y + wy, ww, wh);
+    });
+    wd(0, 34, 92, 264, 150, (a, b) => { txt('Open orders', a + 22, b + 36, 20, C.muted, 600); txt('1,284', a + 22, b + 96, 56, C.ink, 800); });
+    wd(1, 34, 262, 264, 150, (a, b) => { txt('Region', a + 22, b + 36, 20, C.muted, 600); ['North', 'East'].forEach((r, i) => { box(a + 22 + i * 112, b + 68, 100, 46, 12, i ? C.soft : C.orange, i ? C.line : null); txt(r, a + 72 + i * 112, b + 92, 20, i ? C.ink : C.bg0, 650, 'center'); }); });
+    wd(2, 318, 92, 558, 320, (a, b, ww, wh) => {
+      txt('Stock by day', a + 24, b + 36, 20, C.muted, 600);
+      [0.4, 0.55, 0.5, 0.7, 0.62, 0.85, 0.78, 0.95].forEach((v, i) => { const hh = 210 * v * pop(s + 1.0 + i * 0.06, t, 0.6); ctx.fillStyle = i === 7 ? C.orange : C.amber; rr(a + 28 + i * 64, b + wh - 26 - hh, 44, hh, 7); ctx.fill(); });
+    });
+    wd(3, 34, 432, 842, 236, (a, b, ww) => {
+      ['Item', 'Warehouse', 'Stock'].forEach((c, j) => txt(c, a + 24 + j * 270, b + 34, 20, C.muted, 600));
+      [['Filter 20 mm', 'North', '82'], ['Valve A4', 'East', '410'], ['Seal kit', 'North', '1,106']].forEach((r, i) => {
+        ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a + 20, b + 60 + i * 56); ctx.lineTo(a + ww - 20, b + 60 + i * 56); ctx.stroke();
+        r.forEach((v, j) => txt(v, a + 24 + j * 270, b + 88 + i * 56, 22, j === 2 && !i ? C.red : C.ink, 550));
+      });
+    });
+  });
+  sideText(t, k, ['Your own', 'studios'], ['Numbers, charts, tables and filters,', 'placed on a board without code.'], 'Open them at any time');
+}
+function sideText(t, k, title, lead, point) {
+  layer(k, () => {
+    title.forEach((s, i) => txt(s, 110, 400 + i * 80, 74, C.ink, 800, 'left', SANS, -1.5));
+    lead.forEach((s, i) => txt(s, 110, 566 + i * 42, 31, C.muted, 500));
+    tick(124, 690, 10, C.orange, 4.5); txt(point, 158, 690, 30, C.ink, 600);
+  });
+}
+function drawExport(t) {
+  const k = win(t, T.exp, T.end + 0.2, 0.5); if (k <= 0) return;
+  shade(k);
+  layer(k, () => {
+    box(900, 400, 300, 270, 24, 'rgba(255,201,60,0.14)', C.gold, 2.5);
+    txt('GOLD', 1050, 448, 30, C.gold, 800, 'center', SANS, 4);
+    for (let i = 0; i < 4; i++) { box(930, 490 + i * 40, 240, 26, 7, `rgba(255,201,60,${0.55 - i * 0.1})`); }
+    [['ClickHouse', 'built in, ready for SQL and BI', 300, T.exp + 0.9], ['Your database', 'the one your teams already use', 770, T.exp + 1.9]].forEach(([n, d, y, at]) => {
+      const a = pop(at, t, 0.5);
+      flow([1200, 535], [1430, y], t, 5, 0.9, C.gold, a);
+      layer(0.35 + 0.65 * a, () => {
+        box(1430, y - 95, 400, 190, 24, C.panel, a > 0.5 ? C.orange : C.line, 2.5);
+        ctx.strokeStyle = C.amber; ctx.lineWidth = 3; const cx = 1482, cy = y - 4;
+        ctx.beginPath(); ctx.ellipse(cx, cy - 22, 24, 9, 0, 0, 7); ctx.moveTo(cx - 24, cy - 22); ctx.lineTo(cx - 24, cy + 22); ctx.ellipse(cx, cy + 22, 24, 9, 0, Math.PI, 0, true); ctx.lineTo(cx + 24, cy - 22); ctx.stroke();
+        txt(n, 1526, y - 18, 32, C.ink, 750); txt(d, 1526, y + 20, 19, C.muted, 500);
+      });
+    });
+  });
+  sideText(t, k, ['Export', 'your results'], ['What the pipelines produce can leave', 'the platform whenever you want it to.'], 'Inside, or to a database you own');
+}
+
+function logo(cx, cy, s, a) {
+  layer(a, () => { ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-146, -156); ctx.shadowColor = C.orange; ctx.shadowBlur = 50; ctx.fillStyle = brand(0, 0, 200, 300); ctx.fill(MARK); });
+}
+function intro(t) {
+  const k = 1 - sm(T.world - 0.2, T.world + 0.5, t); if (k <= 0) return;
+  shade(k);
+  layer(k, () => {
+    const s = pop(0.1, t, 1);
+    logo(W / 2, 330, 0.6 * (0.85 + 0.15 * s), s);
+    layer(pop(0.5, t, 0.8), () => txt('Prooflix', W / 2, 540, 112, C.ink, 800, 'center', SANS, -2));
+    layer(pop(1.4, t, 0.7), () => txt('One complete', W / 2 - 6, 660, 50, C.ink, 700, 'right'));
+    layer(pop(1.9, t, 0.7), () => txt('data platform.', W / 2 + 8, 660, 50, C.orange, 700, 'left'));
+  });
+}
+function finale(t) {
+  const k = sm(T.end - 0.1, T.end + 0.6, t); if (k <= 0) return;
+  shade(k);
+  layer(k, () => {
+    logo(W / 2, 330, 0.6, 1);
+    txt('Prooflix', W / 2, 540, 112, C.ink, 800, 'center', SANS, -2);
+    layer(pop(T.end + 1.1, t, 0.7), () => txt('Your data, under your roof.', W / 2, 655, 50, C.ink, 700, 'center'));
+    layer(pop(T.end + 1.9, t, 0.7), () => txt('prooflix.com', W / 2, 755, 36, C.orange, 700, 'center', SANS, 1));
+  });
+}
+function watermark(t) {
+  layer(sm(T.world + 0.2, T.world + 1, t) * (1 - sm(T.end - 0.4, T.end, t)), () => {
+    logo(120, 78, 0.14, 1); txt('Prooflix', 152, 80, 30, C.ink, 800);
+  });
+}
+
+// ---------- frame ----------
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.setLineDash([]);
+  background();
+  const [cx, cy, z, sx, sy] = camera(t);
+  if (t > T.world - 0.3 && t < T.studio + 0.8) {
+    ctx.save(); ctx.setTransform(z, 0, 0, z, sx - cx * z, sy - cy * z);
+    drawPlatform(t); drawSystem(t); drawSources(t); drawOutputs(t); drawIngest(t); drawMed(t); drawInsight(t);
+    ctx.restore();
+  }
+  side(t, T.ingest, T.med, '1', ['Ingestion'], ['Responsible for getting data in,', 'from every place it lives.'],
+    [[T.ingest + 1.7, 'Databases and files'], [T.ingest + 3.2, 'Cloud storage'], [T.ingest + 4.2, 'Live streams and changes'], [T.ingest + 5.8, 'Scheduled or continuous']]);
+  side(t, T.med, T.ins, '2', ['Medallion', 'Pipelines'], ['Responsible for turning raw data', 'into real data.'],
+    [[T.med + 2.9, 'Bronze: raw'], [T.med + 4.4, 'Silver: cleaned'], [T.med + 5.5, 'Gold: ready for decisions']]);
+  side(t, T.ins, T.sys, '3', ['Insights', '& Action'], ['Responsible for what the data', 'means, and what happens next.'],
+    [[T.ins + 2.4, 'AI search in plain words'], [T.ins + 3.7, 'Answers you can check'], [T.ins + 6.0, 'Automatic action on rules']]);
+  caption(t, T.world + 0.5, T.ingest + 0.2, 'Three products, each with its own job', 'Together they cover the whole journey, from source to decision.');
+  caption(t, T.sys + 0.7, T.inst + 0.1, 'One system layer around them', 'See who has access, what is running, and what needs attention.');
+  caption(t, T.inst + 0.5, T.studio + 0.2, 'Installed where you decide', 'Runs on Kubernetes: on-premises or on any cloud computing platform.');
+  drawStudio(t); drawExport(t); watermark(t); intro(t); finale(t);
+  const fb = 1 - sm(0, 0.4, t); if (fb > 0) { ctx.fillStyle = `rgba(5,11,32,${fb})`; ctx.fillRect(0, 0, W, H); }
+}
+window.renderAt = render;
+
+// ---------- MP4 export (WebCodecs + mp4-muxer), called by render.mjs ----------
+window.exportMp4 = async function (BR, voice) {
+  const { Muxer, ArrayBufferTarget } = window.Mp4Muxer, SR = 48000;
+  const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: FPS },
+    audio: { codec: 'aac', numberOfChannels: 2, sampleRate: SR }, fastStart: 'in-memory' });
+  let err = null; const error = e => { err = e; };
+  const off = new OfflineAudioContext(2, SR * DURATION, SR);
+  // a warmer, smoother voice: less rumble and harshness, even loudness, a touch of room
+  const bus = off.createGain(); let tone = bus;
+  for (const [type, frequency, gain, Q] of [['highpass', 75, 0, 0.7], ['lowshelf', 220, 2, 1], ['peaking', 3400, -3, 0.9], ['highshelf', 7500, -3, 1]]) {
+    const f = new BiquadFilterNode(off, { type, frequency, gain, Q }); tone.connect(f); tone = f;
+  }
+  const comp = new DynamicsCompressorNode(off, { threshold: -22, ratio: 2.5, knee: 12, attack: 0.008, release: 0.2 });
+  const room = off.createBuffer(2, SR * 0.35, SR); let seed = 7;
+  for (let c = 0; c < 2; c++) {
+    const d = room.getChannelData(c);
+    for (let i = 0; i < d.length; i++) { seed = seed * 16807 % 2147483647; d[i] = (seed / 1073741823.5 - 1) * Math.exp(-i / (SR * 0.07)); }
+  }
+  const wet = new GainNode(off, { gain: 0.07 }), master = new GainNode(off, { gain: 0.8 });
+  tone.connect(comp); comp.connect(master); comp.connect(new ConvolverNode(off, { buffer: room })).connect(wet).connect(master); master.connect(off.destination);
+  for (const v of voice) {
+    const src = off.createBufferSource(); src.buffer = await off.decodeAudioData(await (await fetch(v.url)).arrayBuffer());
+    const edge = off.createGain(), end = v.t + src.buffer.duration; // soft start and end, so no line clicks in or out
+    edge.gain.setValueAtTime(0, v.t); edge.gain.linearRampToValueAtTime(1, v.t + 0.02);
+    edge.gain.setValueAtTime(1, end - 0.06); edge.gain.linearRampToValueAtTime(0, end);
+    src.connect(edge); edge.connect(bus); src.start(v.t);
+  }
+  const mix = await off.startRendering();
+  let peak = 0; for (let c = 0; c < 2; c++) for (const x of mix.getChannelData(c)) peak = Math.max(peak, Math.abs(x));
+  for (let c = 0; c < 2; c++) { const d = mix.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= 0.8 / peak; }
+  const aenc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error });
+  aenc.configure({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 128000 });
+  for (let i = 0; i < mix.length; i += 1024) {
+    const n = Math.min(1024, mix.length - i), data = new Float32Array(n * 2);
+    data.set(mix.getChannelData(0).subarray(i, i + n), 0); data.set(mix.getChannelData(1).subarray(i, i + n), n);
+    const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i * 1e6 / SR), data });
+    aenc.encode(ad); ad.close();
+  }
+  await aenc.flush();
+  const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error });
+  enc.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: BR, framerate: FPS, avc: { format: 'avc' } });
+  for (let i = 0; i < DURATION * FPS; i++) {
+    render(i / FPS);
+    const f = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close();
+    while (enc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 2));
+    if (err) throw err;
+  }
+  await enc.flush(); if (err) throw err;
+  muxer.finalize(); return muxer.target.buffer;
+};
+
+if (!new URLSearchParams(location.search).has('render')) {
+  let start = performance.now(); cv.addEventListener('click', () => { start = performance.now(); });
+  const loop = now => { render(((now - start) / 1000) % DURATION); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

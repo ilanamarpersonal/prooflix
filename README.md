@@ -1,16 +1,17 @@
 # Prooflix website
 
 Static marketing site for Prooflix, an early-stage project (not a company) building
-a self-hosted data platform for pipelines,
-medallion architecture with Spark jobs running as part of each pipeline.
-The installation complies with all major cloud and SaaS providers and also runs fully on-premise.
+a self-hosted data platform made of three products (Ingestion, Medallion Pipelines, Insights & Action)
+wrapped by one system layer. It installs on Kubernetes, on-premises or on any major cloud.
 
 ## Structure
 
-- `index.html` – the single page (hero, why, platform, how it works, cost model, CTA)
+- `index.html` – the single page (diagram, film, features by product, installation, studios, export, why, cost, FAQ, contact)
 - `css/styles.css` – styles, white background, navy/orange palette taken from the logo
-- `js/main.js` – mobile menu toggle, footer year and contact form submission
+- `js/main.js` – mobile menu toggle, film chapters, footer year and contact form submission
 - `assets/prooflix-logo.svg` – full wordmark logo
+- `assets/prooflix-products-film.mp4` (with `.vtt` captions and poster) – the one-minute film
+- `film/` – source of the film: `voice-60/make.mjs` records the narration with the open-source Kokoro voice (bf_emma, speed 0.92), `render.mjs` renders the MP4
 - `assets/prooflix-mark.svg` – icon-only mark, also used as `favicon.svg`
 
 No build step. Open `index.html` directly or serve the folder:

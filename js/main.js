@@ -14,6 +14,13 @@
       });
     });
   }
+  var film = document.getElementById('film-video');
+  document.querySelectorAll('.chapters button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      film.currentTime = Number(b.dataset.t);
+      film.play();
+    });
+  });
   var form = document.getElementById('contact-form');
   if (form) {
     var status = form.querySelector('.form-status');

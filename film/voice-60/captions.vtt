@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.700 --> 00:00:03.330
+Prooflix is one complete data platform.
+
+00:00:04.400 --> 00:00:07.340
+Each product takes care of one part of the journey.
+
+00:00:08.300 --> 00:00:15.960
+Ingestion brings in data from databases, files, cloud storage and live streams, on a schedule or as it changes.
+
+00:00:16.900 --> 00:00:25.030
+Medallion Pipelines turn raw data into real data. Bronze keeps it raw, silver cleans it, and gold is ready for decisions.
+
+00:00:25.700 --> 00:00:33.160
+With Insights and Action, you ask in plain words and get an answer you can check, and when a rule is met, it acts automatically.
+
+00:00:34.100 --> 00:00:41.360
+One system layer looks after all three, with user management, alerts when a process fails, and live CPU and memory.
+
+00:00:42.300 --> 00:00:47.520
+Install it on Kubernetes, on premises or on any cloud computing platform.
+
+00:00:48.100 --> 00:00:51.850
+Build your own studios without code, and open them any time.
+
+00:00:52.500 --> 00:00:56.210
+Export gold data to ClickHouse or to your own database.
+
+00:00:56.700 --> 00:00:59.180
+Prooflix. Your data, under your roof.
