@@ -37,6 +37,7 @@ const sm = (a, b, t) => ease(clamp((t - a) / (b - a)));
 const pop = (a, t, d = 0.5) => out(clamp((t - a) / d));
 const frac = x => x - Math.floor(x);
 const win = (t, a, b, f = 0.5) => sm(a, a + f, t) * (1 - sm(b - f, b, t));
+const drift = (k, t, a, b) => (1 - k) * (t < (a + b) / 2 ? 26 : -26); // text rises in, and keeps rising as it leaves
 
 function layer(alpha, fn) { if (alpha <= 0.005) return; ctx.save(); ctx.globalAlpha *= alpha; fn(); ctx.restore(); }
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
@@ -77,12 +78,12 @@ function flow(p0, p3, t, n, speed, color, alpha) {
 }
 
 // ---------- timeline (matches voice-60/lines.txt) ----------
-const T = { world: 3.9, ingest: 8.2, med: 17.0, ins: 25.3, sys: 34.2, inst: 42.0, studio: 47.9, exp: 52.2, end: 56.1 };
+const T = { world: 3.56, ingest: 7.07, med: 15.47, ins: 24.05, sys: 32.01, inst: 39.72, studio: 45.32, exp: 49.21, end: 52.99 };
 // when each product is the subject (0..1): neighbours dim while one of them is
 const focus = {
-  ingest: t => win(t, T.ingest, T.med + 0.4, 0.8),
-  med: t => win(t, T.med, T.ins + 0.4, 0.8),
-  ins: t => win(t, T.ins, T.sys + 0.4, 0.8)
+  ingest: t => win(t, T.ingest, T.med + 0.5, 1.1),
+  med: t => win(t, T.med, T.ins + 0.5, 1.1),
+  ins: t => win(t, T.ins, T.sys + 0.5, 1.1)
 };
 const anyFocus = t => Math.max(focus.ingest(t), focus.med(t), focus.ins(t));
 
@@ -96,11 +97,11 @@ const FR = { x: 285, y: 150, w: 1410, h: 645 };
 // camera keys: [t, world x, world y, zoom, screen x that point sits at, screen y]
 const ZM = 1.9, SX = 1340, SY = 540;
 const CAM = [
-  [0, 985, 520, 0.95, 960, 500], [T.ingest - 0.3, 985, 520, 0.95, 960, 500],
-  [T.ingest + 1.1, 530, 550, ZM, SX, SY], [T.med - 0.3, 530, 550, ZM, SX, SY],
-  [T.med + 1.0, 990, 550, ZM, SX, SY], [T.ins - 0.3, 990, 550, ZM, SX, SY],
-  [T.ins + 1.0, 1450, 550, ZM, SX, SY], [T.sys - 0.4, 1450, 550, ZM, SX, SY],
-  [T.sys + 1.1, 985, 525, 0.98, 960, 508], [DURATION, 985, 525, 0.98, 960, 508]
+  [0, 985, 520, 0.95, 960, 500], [T.ingest - 0.6, 985, 520, 0.95, 960, 500],
+  [T.ingest + 1.2, 530, 550, ZM, SX, SY], [T.med - 0.6, 530, 550, ZM, SX, SY],
+  [T.med + 1.2, 990, 550, ZM, SX, SY], [T.ins - 0.6, 990, 550, ZM, SX, SY],
+  [T.ins + 1.2, 1450, 550, ZM, SX, SY], [T.sys - 0.6, 1450, 550, ZM, SX, SY],
+  [T.sys + 1.2, 985, 525, 0.98, 960, 508], [DURATION, 985, 525, 0.98, 960, 508]
 ];
 function camera(t) {
   let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
@@ -168,7 +169,7 @@ function drawIngest(t) {
 // --- 2 Medallion: the same records, getting better at each layer
 function drawMed(t) {
   const [p, f, a] = panel('med', t, pop(T.world + 0.9, t, 0.7));
-  const s0 = T.med + 1.2, st = k => f > 0 ? pop(s0 + k, t, 0.5) : (t < T.med ? 0.55 : 1);
+  const s0 = T.med + 1.5, st = k => Math.max(pop(s0 + k, t, 0.5), 0.55 * (1 - sm(T.med - 0.6, T.med + 1.2, t)));
   layer(a, () => {
     panelFrame(p, f);
     const X = p.x + 20, w = PW - 40;
@@ -212,7 +213,7 @@ function drawMed(t) {
 const Q = 'Which regions grew this month?';
 function drawInsight(t) {
   const [p, f, a] = panel('ins', t, pop(T.world + 1.3, t, 0.7));
-  const s0 = T.ins + 1.6, on = (k, d = 0.5) => f > 0 ? pop(s0 + k, t, d) : (t < T.ins ? 0.6 : 1);
+  const s0 = T.ins + 1.6, on = (k, d = 0.5) => Math.max(pop(s0 + k, t, d), 0.6 * (1 - sm(T.ins - 0.6, T.ins + 1.2, t)));
   layer(a, () => {
     panelFrame(p, f);
     const X = p.x + 20, w = PW - 40;
@@ -259,11 +260,11 @@ function drawSystem(t) {
       txt('SYSTEM LAYER', FR.x + 35, FR.y + 27, 16, C.amber, 800, 'left', SANS, 2);
       SYS.forEach((s, i) => {
         // order of the narration: users, alerts, CPU and memory; the overview ties them together
-        const k = hot * pop(T.sys + [6.2, 2.3, 3.9, 5.1][i], t, 0.5);
+        const k = hot * pop(T.sys + [6.7, 2.6, 4.3, 5.6][i], t, 0.5);
         const w = 327, x = FR.x + 35 + i * 338, y = FR.y + 48, h = 110;
         box(x, y, w, h, 16, k > 0.3 ? 'rgba(255,121,0,0.16)' : C.panel, k > 0.3 ? C.orange : C.line, 1.6);
         txt(s, x + 18, y + 27, 21, C.ink, 700);
-        if (i === 0) { const c = hot > 0.3 && t > T.sys + 2.3 + 1.6 ? C.amber : C.green; dot(x + 27, y + 72, 7, c, 14); txt(c === C.amber ? '1 thing needs a look' : "Everything's running", x + 46, y + 73, 18, c, 600); }
+        if (i === 0) { const c = hot > 0.3 && t > T.sys + 2.6 + 1.7 ? C.amber : C.green; dot(x + 27, y + 72, 7, c, 14); txt(c === C.amber ? '1 thing needs a look' : "Everything's running", x + 46, y + 73, 18, c, 600); }
         if (i === 1) [['A', C.orange], ['B', C.amber], ['C', C.silver]].forEach(([u, c], j) => {
           ctx.globalAlpha = 1; dot(x + 34 + j * 94, y + 73, 16, c, 0); txt(u, x + 34 + j * 94, y + 74, 16, C.bg0, 800, 'center');
           txt(['Admin', 'User', 'User'][j], x + 56 + j * 94, y + 74, 15, C.muted, 550);
@@ -306,14 +307,17 @@ function background() {
   g.addColorStop(0, C.bg0); g.addColorStop(1, C.bg1); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 }
 // product scenes: the story on the left, the product itself on the right
-function side(t, a, b, n, title, lead, points) {
-  const k = win(t, a + 0.5, b + 0.1, 0.5); if (k <= 0) return;
-  layer(win(t, a, b + 0.4, 0.7), () => {
+function sideBackdrop(t) {
+  layer(win(t, T.ingest - 0.6, T.sys + 1, 0.9), () => {
     const g = ctx.createLinearGradient(0, 0, 930, 0);
     g.addColorStop(0, '#071031'); g.addColorStop(0.86, '#071031'); g.addColorStop(1, 'rgba(7,16,49,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, 930, H);
   });
+}
+function side(t, a, b, n, title, lead, points) {
+  const k = win(t, a + 0.05, b + 0.35, 0.8); if (k <= 0) return;
   layer(k, () => {
+    ctx.translate(0, drift(k, t, a, b));
     if (n) { box(110, 250, 64, 64, 16, C.orange); txt(n, 142, 283, 36, C.bg0, 800, 'center'); }
     title.forEach((s, i) => txt(s, 110, 375 + i * 76, 70, C.ink, 800, 'left', SANS, -1.5));
     const y0 = 375 + title.length * 76;
@@ -323,16 +327,17 @@ function side(t, a, b, n, title, lead, points) {
   });
 }
 function caption(t, a, b, title, sub) {
-  const k = win(t, a, b, 0.5); if (k <= 0) return;
-  layer(k, () => { txt(title, W / 2, 965 + (1 - k) * 14, 50, C.ink, 800, 'center', SANS, -0.5); txt(sub, W / 2, 1022 + (1 - k) * 14, 28, C.muted, 500, 'center'); });
+  const k = win(t, a, b, 0.8), y = drift(k, t, a, b); if (k <= 0) return;
+  layer(k, () => { txt(title, W / 2, 965 + y, 50, C.ink, 800, 'center', SANS, -0.5); txt(sub, W / 2, 1022 + y, 28, C.muted, 500, 'center'); });
 }
 function shade(a) { layer(a, () => { background(); }); }
 
 // studio: widgets land on a board, then it is opened by the team
 function drawStudio(t) {
-  const k = win(t, T.studio, T.exp + 0.3, 0.5); if (k <= 0) return;
+  const k = win(t, T.studio - 0.4, T.exp + 0.7, 0.7), c = win(t, T.studio, T.exp + 0.15, 0.7); if (k <= 0) return;
   shade(k);
-  layer(k, () => {
+  layer(c, () => {
+    ctx.translate(0, drift(c, t, T.studio, T.exp));
     const x = 900, y = 190, w = 910, h = 700, s = T.studio + 0.7, at = i => pop(s + i * 0.42, t, 0.5);
     box(x, y, w, h, 26, C.panel, C.line, 2);
     txt('Supply studio', x + 34, y + 44, 28, C.ink, 750);
@@ -356,19 +361,21 @@ function drawStudio(t) {
       });
     });
   });
-  sideText(t, k, ['Your own', 'studios'], ['Numbers, charts, tables and filters,', 'placed on a board without code.'], 'Open them at any time');
+  sideText(drift(c, t, T.studio, T.exp), c, ['Your own', 'studios'], ['Numbers, charts, tables and filters,', 'placed on a board without code.'], 'Open them at any time');
 }
-function sideText(t, k, title, lead, point) {
+function sideText(dy, k, title, lead, point) {
   layer(k, () => {
+    ctx.translate(0, dy);
     title.forEach((s, i) => txt(s, 110, 400 + i * 80, 74, C.ink, 800, 'left', SANS, -1.5));
     lead.forEach((s, i) => txt(s, 110, 566 + i * 42, 31, C.muted, 500));
     tick(124, 690, 10, C.orange, 4.5); txt(point, 158, 690, 30, C.ink, 600);
   });
 }
 function drawExport(t) {
-  const k = win(t, T.exp, T.end + 0.2, 0.5); if (k <= 0) return;
+  const k = win(t, T.exp - 0.4, T.end + 0.9, 0.7), c = win(t, T.exp, T.end + 0.15, 0.7); if (k <= 0) return;
   shade(k);
-  layer(k, () => {
+  layer(c, () => {
+    ctx.translate(0, drift(c, t, T.exp, T.end));
     box(900, 400, 300, 270, 24, 'rgba(255,201,60,0.14)', C.gold, 2.5);
     txt('GOLD', 1050, 448, 30, C.gold, 800, 'center', SANS, 4);
     for (let i = 0; i < 4; i++) { box(930, 490 + i * 40, 240, 26, 7, `rgba(255,201,60,${0.55 - i * 0.1})`); }
@@ -383,15 +390,15 @@ function drawExport(t) {
       });
     });
   });
-  layer(k, () => txt('or', 1630, 535, 34, C.muted, 700, 'center'));
-  sideText(t, k, ['Export', 'your results'], ['What the pipelines produce can leave', 'the platform whenever you want it to.'], 'One database: built in, or your own');
+  layer(c, () => txt('or', 1630, 535, 34, C.muted, 700, 'center'));
+  sideText(drift(c, t, T.exp, T.end), c, ['Export', 'your results'], ['What the pipelines produce can leave', 'the platform whenever you want it to.'], 'One database: built in, or your own');
 }
 
 function logo(cx, cy, s, a) {
   layer(a, () => { ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-146, -156); ctx.shadowColor = C.orange; ctx.shadowBlur = 50; ctx.fillStyle = brand(0, 0, 200, 300); ctx.fill(MARK); });
 }
 function intro(t) {
-  const k = 1 - sm(T.world - 0.2, T.world + 0.5, t); if (k <= 0) return;
+  const k = 1 - sm(T.world - 0.3, T.world + 0.7, t); if (k <= 0) return;
   shade(k);
   layer(k, () => {
     const s = pop(0.1, t, 1);
@@ -402,9 +409,9 @@ function intro(t) {
   });
 }
 function finale(t) {
-  const k = sm(T.end - 0.1, T.end + 0.6, t); if (k <= 0) return;
+  const k = sm(T.end - 0.4, T.end + 0.4, t); if (k <= 0) return;
   shade(k);
-  layer(k, () => {
+  layer(sm(T.end, T.end + 0.8, t), () => {
     logo(W / 2, 330, 0.6, 1);
     txt('Prooflix', W / 2, 540, 112, C.ink, 800, 'center', SANS, -2);
     layer(pop(T.end + 1.1, t, 0.7), () => txt('Your data, under your roof.', W / 2, 655, 50, C.ink, 700, 'center'));
@@ -422,20 +429,21 @@ function render(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.setLineDash([]);
   background();
   const [cx, cy, z, sx, sy] = camera(t);
-  if (t > T.world - 0.3 && t < T.studio + 0.8) {
+  if (t > T.world - 0.4 && t < T.studio + 0.8) {
     ctx.save(); ctx.setTransform(z, 0, 0, z, sx - cx * z, sy - cy * z);
     drawPlatform(t); drawSystem(t); drawSources(t); drawOutputs(t); drawIngest(t); drawMed(t); drawInsight(t);
     ctx.restore();
   }
+  sideBackdrop(t);
   side(t, T.ingest, T.med, '1', ['Ingestion'], ['Responsible for getting data in,', 'from every place it lives.'],
-    [[T.ingest + 1.7, 'Databases and files'], [T.ingest + 3.2, 'Cloud storage'], [T.ingest + 4.2, 'Live streams and changes'], [T.ingest + 5.8, 'Scheduled or continuous']]);
+    [[T.ingest + 1.8, 'Databases and files'], [T.ingest + 3.4, 'Cloud storage'], [T.ingest + 4.5, 'Live streams and changes'], [T.ingest + 6.2, 'Scheduled or continuous']]);
   side(t, T.med, T.ins, '2', ['Medallion', 'Pipelines'], ['Responsible for turning raw data', 'into real data.'],
-    [[T.med + 2.9, 'Bronze: raw'], [T.med + 4.4, 'Silver: cleaned'], [T.med + 5.5, 'Gold: ready for decisions']]);
+    [[T.med + 3.4, 'Bronze: raw'], [T.med + 5.0, 'Silver: cleaned'], [T.med + 6.1, 'Gold: ready for decisions']]);
   side(t, T.ins, T.sys, '3', ['Insights', '& Action'], ['Responsible for what the data', 'means, and what happens next.'],
-    [[T.ins + 2.4, 'AI search in plain words'], [T.ins + 3.7, 'Answers you can check'], [T.ins + 6.0, 'Automatic action on rules']]);
-  caption(t, T.world + 0.5, T.ingest + 0.2, 'Three products, each with its own job', 'Together they cover the whole journey, from source to decision.');
-  caption(t, T.sys + 0.7, T.inst + 0.1, 'One system layer around them', 'See who has access, what is running, and what needs attention.');
-  caption(t, T.inst + 0.5, T.studio + 0.2, 'Installed where you decide', 'Runs on Kubernetes: on-premises or on any cloud computing platform.');
+    [[T.ins + 2.5, 'AI search in plain words'], [T.ins + 3.9, 'Answers you can check'], [T.ins + 6.4, 'Automatic action on rules']]);
+  caption(t, T.world + 0.3, T.ingest + 0.3, 'Three products, each with its own job', 'Together they cover the whole journey, from source to decision.');
+  caption(t, T.sys + 0.3, T.inst + 0.35, 'One system layer around them', 'See who has access, what is running, and what needs attention.');
+  caption(t, T.inst + 0.05, T.studio + 0.4, 'Installed where you decide', 'Runs on Kubernetes: on-premises or on any cloud computing platform.');
   drawStudio(t); drawExport(t); watermark(t); intro(t); finale(t);
   const fb = 1 - sm(0, 0.4, t); if (fb > 0) { ctx.fillStyle = `rgba(5,11,32,${fb})`; ctx.fillRect(0, 0, W, H); }
 }
@@ -454,18 +462,18 @@ window.exportMp4 = async function (BR, voice) {
     const f = new BiquadFilterNode(off, { type, frequency, gain, Q }); tone.connect(f); tone = f;
   }
   const comp = new DynamicsCompressorNode(off, { threshold: -22, ratio: 2.5, knee: 12, attack: 0.008, release: 0.2 });
-  const room = off.createBuffer(2, SR * 0.35, SR); let seed = 7;
+  const room = off.createBuffer(2, SR * 0.8, SR); let seed = 7;
   for (let c = 0; c < 2; c++) {
     const d = room.getChannelData(c);
-    for (let i = 0; i < d.length; i++) { seed = seed * 16807 % 2147483647; d[i] = (seed / 1073741823.5 - 1) * Math.exp(-i / (SR * 0.07)); }
+    for (let i = 0; i < d.length; i++) { seed = seed * 16807 % 2147483647; d[i] = (seed / 1073741823.5 - 1) * Math.exp(-i / (SR * 0.14)); }
   }
-  const wet = new GainNode(off, { gain: 0.07 }), master = new GainNode(off, { gain: 0.8 });
+  const wet = new GainNode(off, { gain: 0.06 }), master = new GainNode(off, { gain: 0.8 });
   tone.connect(comp); comp.connect(master); comp.connect(new ConvolverNode(off, { buffer: room })).connect(wet).connect(master); master.connect(off.destination);
   for (const v of voice) {
     const src = off.createBufferSource(); src.buffer = await off.decodeAudioData(await (await fetch(v.url)).arrayBuffer());
     const edge = off.createGain(), end = v.t + src.buffer.duration; // soft start and end, so no line clicks in or out
     edge.gain.setValueAtTime(0, v.t); edge.gain.linearRampToValueAtTime(1, v.t + 0.02);
-    edge.gain.setValueAtTime(1, end - 0.06); edge.gain.linearRampToValueAtTime(0, end);
+    edge.gain.setValueAtTime(1, end - 0.25); edge.gain.linearRampToValueAtTime(0, end);
     src.connect(edge); edge.connect(bus); src.start(v.t);
   }
   const mix = await off.startRendering();

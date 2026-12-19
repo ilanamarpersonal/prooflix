@@ -11,8 +11,8 @@ wrapped by one system layer. It installs on Kubernetes, on-premises or on any ma
 - `js/main.js` – mobile menu toggle, film chapters, footer year and contact form submission
 - `assets/prooflix-logo.svg` – full wordmark logo
 - `assets/prooflix-film.mp4` and `assets/prooflix-film-mobile.mp4` (captions and poster are `assets/prooflix-products-film.vtt` and `-poster.jpg`) – the one-minute film
-- `assets/prooflix-film-voice.wav` – its sound alone (`afconvert -f WAVE -d LEI16@24000 -c 1 assets/prooflix-film.mp4 assets/prooflix-film-voice.wav`), for phones that refuse video files: there `js/main.js` draws the film live from `film/prooflix-products-film.html`
-- `film/` – source of the film: `voice-60/make.mjs` records the narration with the open-source Kokoro voice (bf_emma, speed 0.92), `render.mjs` renders a master MP4, and `encode.swift` turns it into `assets/prooflix-film.mp4` (1920x1080, 2200000 bit/s) and `assets/prooflix-film-mobile.mp4` (1280x720, 900000 bit/s) with Apple's encoder, so iPhones accept them
+- `assets/prooflix-film-voice.wav` – its sound alone (`afconvert -f WAVE -d LEI16 assets/prooflix-film.mp4 /tmp/film.wav`, then `afconvert -f WAVE -d LEI16@24000 -c 1 -m 0 /tmp/film.wav assets/prooflix-film-voice.wav`; in one step it clips), for phones that refuse video files: there `js/main.js` draws the film live from `film/prooflix-products-film.html`
+- `film/` – source of the film: `voice-60/make.mjs` records the narration with the open-source Kokoro voice (bf_emma, speed 0.82, read in overlapping passages so the sentences flow), `render.mjs` renders a master MP4, and `encode.swift` turns it into `assets/prooflix-film.mp4` (1920x1080, 2200000 bit/s) and `assets/prooflix-film-mobile.mp4` (1280x720, 900000 bit/s) with Apple's encoder, so iPhones accept them
 - `assets/prooflix-mark.svg` – icon-only mark, also used as `favicon.svg`
 
 No build step. Open `index.html` directly or serve the folder:

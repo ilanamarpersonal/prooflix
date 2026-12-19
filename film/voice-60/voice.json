@@ -1,62 +1,62 @@
 [
  {
-  "t": 0.7,
+  "t": 1.1,
   "file": "v0.wav",
   "text": "Prooflix is one complete data platform.",
-  "dur": 2.53
+  "dur": 2.71
  },
  {
-  "t": 4.4,
+  "t": 4.06,
   "file": "v1.wav",
   "text": "Each product takes care of one part of the journey.",
-  "dur": 2.84
+  "dur": 2.93
  },
  {
-  "t": 8.3,
+  "t": 7.24,
   "file": "v2.wav",
   "text": "Ingestion brings in data from databases, files, cloud storage and live streams, on a schedule or as it changes.",
-  "dur": 7.56
+  "dur": 8.13
  },
  {
-  "t": 16.9,
+  "t": 15.62,
   "file": "v3.wav",
   "text": "Medallion Pipelines turn raw data into real data. Bronze keeps it raw, silver cleans it, and gold is ready for decisions.",
-  "dur": 8.03
+  "dur": 8.52
  },
  {
-  "t": 25.7,
+  "t": 24.39,
   "file": "v4.wav",
   "text": "With Insights and Action, you ask in plain words and get an answer you can check, and when a rule is met, it acts automatically.",
-  "dur": 7.36
+  "dur": 7.45
  },
  {
-  "t": 34.1,
+  "t": 32.09,
   "file": "v5.wav",
   "text": "One system layer looks after all three, with user management, alerts when a process fails, and live CPU and memory.",
-  "dur": 7.16
+  "dur": 7.64
  },
  {
-  "t": 42.3,
+  "t": 39.98,
   "file": "v6.wav",
   "text": "Install it on Kubernetes, on premises or on any cloud computing platform.",
-  "dur": 5.12
+  "dur": 5.3
  },
  {
-  "t": 48.1,
+  "t": 45.53,
   "file": "v7.wav",
   "text": "Build your own studios without code, and open them any time.",
-  "dur": 3.65
+  "dur": 3.69
  },
  {
-  "t": 52.5,
+  "t": 49.47,
   "file": "v8.wav",
   "text": "Export gold data to ClickHouse or to your own database.",
-  "dur": 3.61
+  "dur": 3.81
  },
  {
-  "t": 56.7,
+  "t": 53.53,
   "file": "v9.wav",
   "text": "Prooflix. Your data, under your roof.",
-  "dur": 2.38
+  "dur": 3.13
  }
 ]
