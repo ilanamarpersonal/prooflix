@@ -215,7 +215,7 @@
       }).then(function (r) { return r.json(); }).then(function (res) {
         if (res && res.success) {
           form.reset();
-          setStatus('Thanks, your message was sent. We will get back to you by email.', 'ok');
+          setStatus('Thanks, your request was sent. We will reply by email to arrange the demo.', 'ok');
         } else {
           setStatus((res && res.message) || 'Something went wrong. Please try again.', 'err');
         }
