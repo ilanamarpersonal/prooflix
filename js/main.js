@@ -19,23 +19,71 @@
   var filmNote = document.getElementById('film-error');
   if (film && filmPlay && filmNote) {
     var label = filmPlay.querySelector('span');
-    var slow;
-    function filmFailed(reason) {
+    var slow, wanted, tapped = false;
+    var copy = ''; // second route: '' not used, 'loading' fetching the file, 'ready' playing the fetched file
+    var trail = []; // what failed, shown as a short code
+    function filmFailed() {
       clearTimeout(slow);
+      tapped = false;
       label.textContent = 'Play the film';
-      filmNote.querySelector('small').textContent = 'Code: ' + [reason, film.error ? film.error.code : 0, film.networkState, film.readyState].join('-');
+      filmNote.querySelector('small').textContent = 'Code: ' + trail.join(' / ');
       filmNote.hidden = false;
+    }
+    function state(reason) {
+      return [reason, film.error ? film.error.code : 0, film.networkState, film.readyState].join('-');
+    }
+    function watchSlow() {
+      clearTimeout(slow);
+      slow = setTimeout(function () { routeFailed('slow'); }, 8000);
+    }
+    function routeFailed(reason) {
+      if (copy === 'loading') return;
+      trail.push(state(reason) + (film.error && film.error.message ? ' ' + film.error.message.slice(0, 80) : ''));
+      if (copy) filmFailed(); else fetchCopy();
+    }
+    function play() {
+      watchSlow();
+      var started = film.play();
+      if (started) started.catch(function (e) {
+        if (e.name === 'NotAllowedError') { // the tap is too long ago: ask for another
+          clearTimeout(slow);
+          tapped = false;
+          label.textContent = 'Ready, tap to play';
+        } else if (e.name !== 'AbortError' && !film.error && film.networkState !== 3) routeFailed(e.name);
+      });
+    }
+    // some phones refuse to stream the film, so download it whole and play that copy
+    function fetchCopy() {
+      clearTimeout(slow);
+      copy = 'loading';
+      fetch(filmNote.querySelector('a').href).then(function (r) {
+        trail.push('http' + r.status);
+        if (!r.ok) throw new Error('status');
+        return r.blob();
+      }).then(function (b) {
+        trail.push(b.size + 'b');
+        copy = 'ready';
+        film.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' }));
+        film.load();
+        if (wanted !== undefined) film.currentTime = wanted;
+        if (tapped) play();
+      }).catch(function (e) {
+        copy = '';
+        trail.push('fetch ' + e.name);
+        filmFailed();
+      });
     }
     // must run directly inside the tap: phones refuse to start a film with sound otherwise
     function startFilm(at) {
       filmNote.hidden = true;
       label.textContent = 'Loading\u2026';
-      clearTimeout(slow);
-      slow = setTimeout(function () { filmFailed('slow'); }, 8000);
-      if (film.error || film.networkState === 3) film.load();
+      tapped = true;
+      if (at !== undefined) wanted = at;
+      if (copy === 'loading') return; // plays when the copy arrives
+      if (!copy && film.networkState === 3) { trail = []; fetchCopy(); return; }
+      if (film.error) { trail = []; film.load(); }
       if (at !== undefined) film.currentTime = at;
-      var started = film.play();
-      if (started) started.catch(function (e) { if (e.name !== 'AbortError') filmFailed(e.name); });
+      play();
     }
     film.controls = false;
     filmPlay.hidden = false;
@@ -51,7 +99,7 @@
     });
     // errors arrive on the last <source>, or on the video itself while it plays
     film.addEventListener('error', function () {
-      if (film.error || film.networkState === 3) filmFailed('error');
+      if (film.error || film.networkState === 3) routeFailed('error');
     }, true);
   }
   var form = document.getElementById('contact-form');
