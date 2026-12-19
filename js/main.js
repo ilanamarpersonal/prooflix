@@ -15,17 +15,44 @@
     });
   }
   var film = document.getElementById('film-video');
-  document.querySelectorAll('.chapters button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      film.currentTime = Number(b.dataset.t);
+  var filmPlay = document.getElementById('film-play');
+  var filmNote = document.getElementById('film-error');
+  if (film && filmPlay && filmNote) {
+    var label = filmPlay.querySelector('span');
+    var slow;
+    function filmFailed() {
+      clearTimeout(slow);
+      label.textContent = 'Play the film';
+      filmNote.hidden = false;
+    }
+    // must run directly inside the tap: phones refuse to start a film with sound otherwise
+    function startFilm(at) {
+      filmNote.hidden = true;
+      label.textContent = 'Loading\u2026';
+      clearTimeout(slow);
+      slow = setTimeout(filmFailed, 8000);
+      if (film.error || film.networkState === 3) film.load();
+      if (at !== undefined) film.currentTime = at;
       var started = film.play();
-      if (started) started.catch(function () {}); // the viewer can still press play
+      if (started) started.catch(function (e) { if (e.name !== 'AbortError') filmFailed(); });
+    }
+    film.controls = false;
+    filmPlay.hidden = false;
+    filmPlay.addEventListener('click', function () { startFilm(); });
+    document.querySelectorAll('.chapters button').forEach(function (b) {
+      b.addEventListener('click', function () { startFilm(Number(b.dataset.t)); });
     });
-  });
-  // errors arrive on the last <source>, or on the video itself while it plays
-  if (film) film.addEventListener('error', function () {
-    if (film.error || film.networkState === 3) document.getElementById('film-error').hidden = false;
-  }, true);
+    film.addEventListener('playing', function () {
+      clearTimeout(slow);
+      filmPlay.hidden = true;
+      filmNote.hidden = true;
+      film.controls = true;
+    });
+    // errors arrive on the last <source>, or on the video itself while it plays
+    film.addEventListener('error', function () {
+      if (film.error || film.networkState === 3) filmFailed();
+    }, true);
+  }
   var form = document.getElementById('contact-form');
   if (form) {
     var status = form.querySelector('.form-status');

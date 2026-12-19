@@ -228,6 +228,15 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .section-film h2 { color: #fff; }
 .section-film .sub { color: #B4BDD6; }
 .section-film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 16px; background: #050B20; border: 1px solid rgba(255, 255, 255, 0.16); }
+.film-frame { position: relative; }
+.film-play {
+  position: absolute; inset: 0; width: 100%; border: 0; border-radius: 16px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(5, 11, 32, 0.55); color: #fff; font: inherit; font-weight: 600;
+}
+.film-play[hidden] { display: none; }
+.film-play svg { width: 72px; height: 72px; padding: 16px; border-radius: 50%; background: var(--orange); fill: var(--navy); transition: transform 0.15s; }
+.film-play:hover svg { transform: scale(1.06); }
 .film-error { margin-top: 12px; color: #fff; }
 .film-error a { color: var(--amber); text-decoration: underline; }
 .chapters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
