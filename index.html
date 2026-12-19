@@ -66,7 +66,7 @@
       "url": "https://www.prooflix.com/",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Kubernetes",
-      "description": "Self-hosted data platform made of three products, Ingestion, Medallion Pipelines and Insights & Action, with one system layer for users, alerts and monitoring. Installed on Kubernetes, on-premises or on any major cloud. Early-stage project; some features are in development.",
+      "description": "Self-hosted data platform made of three products, Ingestion, Medallion Pipelines and Insights & Action, with one system layer for users, alerts and real-time observability of the system and business pipelines. Installed on Kubernetes, on-premises or on any major cloud. Early-stage project; some features are in development.",
       "featureList": [
         "Ingestion: Database ingestion",
         "Ingestion: Change data capture",
@@ -94,11 +94,14 @@
         "Insights & Action: Metrics",
         "Insights & Action: Smart fields and actions",
         "Insights & Action: Lineage",
+        "System layer: Real-time observability",
+        "System layer: Business pipeline observability",
+        "System layer: System observability",
+        "System layer: Notification channels",
         "System layer: System overview",
         "System layer: User management",
         "System layer: Process alerts",
         "System layer: CPU and memory alerts",
-        "System layer: Resource monitoring",
         "System layer: System settings"
       ],
       "publisher": {
@@ -113,7 +116,7 @@
           "name": "What is Prooflix?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Prooflix is a self-hosted data platform made of three products. Ingestion brings data in, Medallion Pipelines turn raw data into trusted data, and Insights & Action lets you investigate it with AI search and act on it automatically. One system layer manages users, alerts and monitoring for all three."
+            "text": "Prooflix is a self-hosted data platform made of three products. Ingestion brings data in, Medallion Pipelines turn raw data into trusted data, and Insights & Action lets you investigate it with AI search and act on it automatically. One system layer manages users for all three and gives you real-time observability of the system and your business pipelines, with alerts by email, Slack, Microsoft Teams or webhook."
           }
         },
         {
@@ -242,7 +245,7 @@
         <div class="map-core">
           <a class="map-system" href="#system">
             <strong>System layer</strong>
-            <span>Overview</span><span>User management</span><span>Alerts</span><span>CPU and memory</span>
+            <span>Overview</span><span>User management</span><span>Alerts</span><span>Real-time observability</span>
           </a>
           <div class="map-products">
             <a class="map-product" href="#ingestion">
@@ -382,14 +385,17 @@
         <header class="product-head">
           <span class="num num-sys" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/></svg></span>
           <h3>System layer</h3>
-          <p>Responsible for keeping all three products secure, visible and healthy.</p>
+          <p>Responsible for keeping all three products secure and healthy, with real-time observability of the system and your business pipelines.</p>
         </header>
         <dl class="features">
+          <div><dt>Real-time observability</dt><dd>Shows the system and your business pipelines as they run, so you see a problem when it happens.</dd></div>
+          <div><dt>Business pipeline observability</dt><dd>Follows every ingestion job and pipeline live, with the status and log of each step.</dd></div>
+          <div><dt>System observability</dt><dd>Shows live and past CPU and memory use for the whole cluster, down to a single service.</dd></div>
+          <div><dt>Notification channels</dt><dd>Notifies you when something goes wrong in the system or in a business pipeline, by email, Slack, Microsoft Teams or webhook. Add as many channels as you need.</dd></div>
           <div><dt>System overview</dt><dd>Opens on one home screen with the state of each product and anything that needs attention.</dd></div>
           <div><dt>User management</dt><dd>Lets admins add users and choose which products and screens each one can open.</dd></div>
-          <div><dt>Process alerts</dt><dd>Tells you when a pipeline or ingestion job fails, by email, Slack, Microsoft Teams or webhook.</dd></div>
+          <div><dt>Process alerts</dt><dd>Tells you when a pipeline or ingestion job fails.</dd></div>
           <div><dt>CPU and memory alerts</dt><dd>Warns you when a server or service stays above the CPU or memory limit you set.</dd></div>
-          <div><dt>Resource monitoring</dt><dd>Shows live and past CPU and memory use for the whole cluster, down to a single service.</dd></div>
           <div><dt>System settings</dt><dd>Keeps every setting on one screen, showing its current value and where it came from.</dd></div>
         </dl>
       </article>
@@ -527,7 +533,7 @@
       <div class="faq">
         <article class="faq-item">
           <h3>What is Prooflix?</h3>
-          <p>Prooflix is a self-hosted data platform made of three products. Ingestion brings data in, Medallion Pipelines turn raw data into trusted data, and Insights &amp; Action lets you investigate it with AI search and act on it automatically. One system layer manages users, alerts and monitoring for all three.</p>
+          <p>Prooflix is a self-hosted data platform made of three products. Ingestion brings data in, Medallion Pipelines turn raw data into trusted data, and Insights &amp; Action lets you investigate it with AI search and act on it automatically. One system layer manages users for all three and gives you real-time observability of the system and your business pipelines, with alerts by email, Slack, Microsoft Teams or webhook.</p>
         </article>
         <article class="faq-item">
           <h3>Do the three products work together?</h3>
