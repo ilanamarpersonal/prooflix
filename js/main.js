@@ -18,9 +18,14 @@
   document.querySelectorAll('.chapters button').forEach(function (b) {
     b.addEventListener('click', function () {
       film.currentTime = Number(b.dataset.t);
-      film.play();
+      var started = film.play();
+      if (started) started.catch(function () {}); // the viewer can still press play
     });
   });
+  // errors arrive on the last <source>, or on the video itself while it plays
+  if (film) film.addEventListener('error', function () {
+    if (film.error || film.networkState === 3) document.getElementById('film-error').hidden = false;
+  }, true);
   var form = document.getElementById('contact-form');
   if (form) {
     var status = form.querySelector('.form-status');

@@ -11,7 +11,7 @@ wrapped by one system layer. It installs on Kubernetes, on-premises or on any ma
 - `js/main.js` – mobile menu toggle, film chapters, footer year and contact form submission
 - `assets/prooflix-logo.svg` – full wordmark logo
 - `assets/prooflix-products-film.mp4` (with `.vtt` captions and poster) – the one-minute film
-- `film/` – source of the film: `voice-60/make.mjs` records the narration with the open-source Kokoro voice (bf_emma, speed 0.92), `render.mjs` renders the MP4
+- `film/` – source of the film: `voice-60/make.mjs` records the narration with the open-source Kokoro voice (bf_emma, speed 0.92), `render.mjs` renders the MP4 (and, with `SMALL=1`, the lighter `-mobile.mp4` served to phones)
 - `assets/prooflix-mark.svg` – icon-only mark, also used as `favicon.svg`
 
 No build step. Open `index.html` directly or serve the folder:
