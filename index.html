@@ -35,8 +35,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="preload" as="style" href="css/styles.css?v=27">
-  <link rel="stylesheet" href="css/styles.css?v=27">
+  <link rel="preload" as="style" href="css/styles.css?v=28">
+  <link rel="stylesheet" href="css/styles.css?v=28">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -370,6 +370,7 @@
           <h3>Ingestion</h3>
           <p>Responsible for getting your data in, from every place it lives.</p>
         </header>
+        <figure class="demo" data-demo="ingestion" hidden></figure>
         <dl class="features">
           <div><dt>Database ingestion</dt><dd>Copies tables from your database. After the first run it brings only new and changed rows.</dd></div>
           <div><dt>Change data capture</dt><dd>Follows every change in your database as it happens, so your copy stays current.</dd></div>
@@ -388,6 +389,7 @@
           <h3>Medallion Pipelines</h3>
           <p>Responsible for turning raw data into real data that business, defence or research teams can base decisions on.</p>
         </header>
+        <figure class="demo" data-demo="pipelines" hidden></figure>
         <dl class="features">
           <div><dt>Bronze, silver and gold layers</dt><dd>Bronze keeps the data as it arrived, silver holds it cleaned and checked, and gold holds the results people use.</dd></div>
           <div><dt>Spark processing</dt><dd>Runs your Python code on Apache Spark inside each pipeline, with no separate job server to manage.</dd></div>
@@ -407,6 +409,7 @@
           <h3>Insights &amp; Action</h3>
           <p>Responsible for investigating the data, explaining what it means, and acting on it.</p>
         </header>
+        <figure class="demo" data-demo="insights" hidden></figure>
         <dl class="features">
           <div><dt>AI search</dt><dd>Answers questions asked in plain words and draws a chart when you ask for one. Every number links to the records behind it.</dd></div>
           <div><dt>MCP connection</dt><dd>Connects AI apps and agents, such as Claude Desktop or your own, to your data through the open MCP standard.</dd></div>
@@ -428,6 +431,7 @@
           <h3>System layer</h3>
           <p>Responsible for keeping all three products secure and healthy, with real-time observability of the system and your business pipelines.</p>
         </header>
+        <figure class="demo" data-demo="system" hidden></figure>
         <dl class="features">
           <div><dt>Real-time observability</dt><dd>Shows the system and your business pipelines as they run, so you see a problem when it happens.</dd></div>
           <div><dt>Business pipeline observability</dt><dd>Follows every ingestion job and pipeline live, with the status and log of each step.</dd></div>
@@ -692,6 +696,7 @@
 </footer>
 
 <script src="js/main.js?v=13"></script>
+<script src="js/demos.js?v=1"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
