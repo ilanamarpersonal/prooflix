@@ -78,7 +78,7 @@ function flow(p0, p3, t, n, speed, color, alpha) {
 }
 
 // ---------- timeline (matches voice-60/lines.txt) ----------
-const T = { world: 3.56, ingest: 7.07, med: 15.47, ins: 24.05, sys: 32.01, inst: 39.72, studio: 45.32, exp: 49.21, end: 52.99 };
+const T = { world: 3.56, ingest: 7.07, med: 15.47, ins: 24.05, sys: 32.01, inst: 41.58, studio: 46.93, exp: 50.82, end: 54.6 };
 // when each product is the subject (0..1): neighbours dim while one of them is
 const focus = {
   ingest: t => win(t, T.ingest, T.med + 0.5, 1.1),
@@ -246,7 +246,7 @@ function drawInsight(t) {
 }
 
 // --- the system layer wrapped around the products
-const SYS = ['Overview', 'User management', 'Alerts', 'CPU and memory'];
+const SYS = ['Overview', 'User management', 'Alerts', 'Real-time observability'];
 function drawSystem(t) {
   const base = 1 - 0.75 * anyFocus(t), d = sm(T.world + 1.7, T.world + 3.2, t), hot = win(t, T.sys + 0.6, T.inst + 0.6, 0.8);
   if (d <= 0) return;
@@ -259,26 +259,26 @@ function drawSystem(t) {
     layer(sm(T.world + 2.6, T.world + 3.4, t), () => {
       txt('SYSTEM LAYER', FR.x + 35, FR.y + 27, 16, C.amber, 800, 'left', SANS, 2);
       SYS.forEach((s, i) => {
-        // order of the narration: users, alerts, CPU and memory; the overview ties them together
-        const k = hot * pop(T.sys + [6.7, 2.6, 4.3, 5.6][i], t, 0.5);
+        // order of the narration: observability, then alerts and where they are sent; the overview ties them together
+        const k = hot * pop(T.sys + [7.4, 1.2, 6.8, 2.5][i], t, 0.5), failed = hot > 0.3 && t > T.sys + 6.9;
         const w = 327, x = FR.x + 35 + i * 338, y = FR.y + 48, h = 110;
         box(x, y, w, h, 16, k > 0.3 ? 'rgba(255,121,0,0.16)' : C.panel, k > 0.3 ? C.orange : C.line, 1.6);
         txt(s, x + 18, y + 27, 21, C.ink, 700);
-        if (i === 0) { const c = hot > 0.3 && t > T.sys + 2.6 + 1.7 ? C.amber : C.green; dot(x + 27, y + 72, 7, c, 14); txt(c === C.amber ? '1 thing needs a look' : "Everything's running", x + 46, y + 73, 18, c, 600); }
+        if (i === 0) { const c = hot > 0.3 && t > T.sys + 7.5 ? C.amber : C.green; dot(x + 27, y + 72, 7, c, 14); txt(c === C.amber ? '1 thing needs a look' : "Everything's running", x + 46, y + 73, 18, c, 600); }
         if (i === 1) [['A', C.orange], ['B', C.amber], ['C', C.silver]].forEach(([u, c], j) => {
           ctx.globalAlpha = 1; dot(x + 34 + j * 94, y + 73, 16, c, 0); txt(u, x + 34 + j * 94, y + 74, 16, C.bg0, 800, 'center');
           txt(['Admin', 'User', 'User'][j], x + 56 + j * 94, y + 74, 15, C.muted, 550);
         });
         if (i === 2) {
-          const bad = k > 0.2;
+          const bad = k > 0.2, told = t > T.sys + 8;
           box(x + 16, y + 50, w - 32, 46, 11, bad ? 'rgba(255,107,107,0.2)' : C.soft, bad ? C.red : C.line, 1.4);
           dot(x + 36, y + 73, 6, bad ? C.red : C.muted, bad ? 8 + 8 * Math.sin(t * 8) : 0);
-          txt(bad ? 'Pipeline failed, team told' : 'No open alerts', x + 54, y + 74, 17, C.ink, 600);
+          txt(bad ? (told ? 'Sent: Email, Slack, Teams' : 'Pipeline failed') : 'No open alerts', x + 54, y + 74, 17, C.ink, 600);
         }
-        if (i === 3) [['CPU', 0.46], ['Mem', 0.64]].forEach(([n, v], j) => {
-          const yy = y + 60 + j * 26, u = v + 0.1 * Math.sin(t * 1.7 + j * 2);
-          txt(n, x + 18, yy, 15, C.muted, 600); box(x + 62, yy - 6, 200, 12, 6, 'rgba(255,255,255,0.12)'); box(x + 62, yy - 6, 200 * u, 12, 6, j ? C.amber : C.green);
-          txt(Math.round(u * 100) + '%', x + w - 16, yy, 15, C.ink, 600, 'right');
+        if (i === 3) [['System', 0.46 + 0.1 * Math.sin(t * 1.7)], ['Pipelines', failed ? 11 / 12 : 1]].forEach(([n, u], j) => {
+          const yy = y + 60 + j * 26;
+          txt(n, x + 18, yy, 15, C.muted, 600); box(x + 98, yy - 6, 160, 12, 6, 'rgba(255,255,255,0.12)'); box(x + 98, yy - 6, 160 * u, 12, 6, j && failed ? C.amber : C.green);
+          txt(j ? `${failed ? 11 : 12}/12` : Math.round(u * 100) + '%', x + w - 16, yy, 15, C.ink, 600, 'right');
         });
       });
     });
@@ -442,7 +442,7 @@ function render(t) {
   side(t, T.ins, T.sys, '3', ['Insights', '& Action'], ['Responsible for what the data', 'means, and what happens next.'],
     [[T.ins + 2.5, 'AI search in plain words'], [T.ins + 3.9, 'Answers you can check'], [T.ins + 6.4, 'Automatic action on rules']]);
   caption(t, T.world + 0.3, T.ingest + 0.3, 'Three products, each with its own job', 'Together they cover the whole journey, from source to decision.');
-  caption(t, T.sys + 0.3, T.inst + 0.35, 'One system layer around them', 'See who has access, what is running, and what needs attention.');
+  caption(t, T.sys + 0.3, T.inst + 0.35, 'One system layer around them', 'Real-time observability of the system and your business pipelines.');
   caption(t, T.inst + 0.05, T.studio + 0.4, 'Installed where you decide', 'Runs on Kubernetes: on-premises or on any cloud computing platform.');
   drawStudio(t); drawExport(t); watermark(t); intro(t); finale(t);
   const fb = 1 - sm(0, 0.4, t); if (fb > 0) { ctx.fillStyle = `rgba(5,11,32,${fb})`; ctx.fillRect(0, 0, W, H); }

@@ -32,29 +32,29 @@
  {
   "t": 32.09,
   "file": "v5.wav",
-  "text": "One system layer looks after all three, with user management, alerts when a process fails, and live CPU and memory.",
-  "dur": 7.64
+  "text": "One system layer looks after all three, with real-time observability of the system and your business pipelines, and alerts by email, Slack or Teams.",
+  "dur": 9.5
  },
  {
-  "t": 39.98,
+  "t": 41.84,
   "file": "v6.wav",
   "text": "Install it on Kubernetes, on premises or on any cloud computing platform.",
-  "dur": 5.3
+  "dur": 5.05
  },
  {
-  "t": 45.53,
+  "t": 47.14,
   "file": "v7.wav",
   "text": "Build your own studios without code, and open them any time.",
   "dur": 3.69
  },
  {
-  "t": 49.47,
+  "t": 51.08,
   "file": "v8.wav",
   "text": "Export gold data to ClickHouse or to your own database.",
   "dur": 3.81
  },
  {
-  "t": 53.53,
+  "t": 55.14,
   "file": "v9.wav",
   "text": "Prooflix. Your data, under your roof.",
   "dur": 3.13

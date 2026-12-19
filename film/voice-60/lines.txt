@@ -3,7 +3,7 @@ Each product takes care of one part of the journey.
 Ingestion brings in data from databases, files, cloud storage and live streams, on a schedule or as it changes.
 Medallion Pipelines turn raw data into real data. Bronze keeps it raw, silver cleans it, and gold is ready for decisions.
 With Insights and Action, you ask in plain words and get an answer you can check, and when a rule is met, it acts automatically.
-One system layer looks after all three, with user management, alerts when a process fails, and live CPU and memory.
+One system layer looks after all three, with real-time observability of the system and your business pipelines, and alerts by email, Slack or Teams.
 Install it on Kubernetes, on premises or on any cloud computing platform.
 Build your own studios without code, and open them any time.
 Export gold data to ClickHouse or to your own database.

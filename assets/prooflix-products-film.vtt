@@ -15,17 +15,17 @@ Medallion Pipelines turn raw data into real data. Bronze keeps it raw, silver cl
 00:00:24.390 --> 00:00:31.840
 With Insights and Action, you ask in plain words and get an answer you can check, and when a rule is met, it acts automatically.
 
-00:00:32.090 --> 00:00:39.730
-One system layer looks after all three, with user management, alerts when a process fails, and live CPU and memory.
+00:00:32.090 --> 00:00:41.590
+One system layer looks after all three, with real-time observability of the system and your business pipelines, and alerts by email, Slack or Teams.
 
-00:00:39.980 --> 00:00:45.280
+00:00:41.840 --> 00:00:46.890
 Install it on Kubernetes, on premises or on any cloud computing platform.
 
-00:00:45.530 --> 00:00:49.220
+00:00:47.140 --> 00:00:50.830
 Build your own studios without code, and open them any time.
 
-00:00:49.470 --> 00:00:53.280
+00:00:51.080 --> 00:00:54.890
 Export gold data to ClickHouse or to your own database.
 
-00:00:53.530 --> 00:00:56.660
+00:00:55.140 --> 00:00:58.270
 Prooflix. Your data, under your roof.
