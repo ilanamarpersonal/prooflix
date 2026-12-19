@@ -6,6 +6,6 @@ With Insights and Action, AI helps you understand your data better: ask in plain
 Connect your own AI apps over MCP, and their external models work with the same trusted data.
 One system layer adds real-time observability of the system and your business pipelines, and sends the alerts.
 Install it on premises, or on any cloud.
-Build your own studios without code, and open them any time.
+Build your own studios, and open them any time.
 Export gold data to ClickHouse, or your own database.
 Prooflix. Your data, under your roof.

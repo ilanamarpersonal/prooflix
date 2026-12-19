@@ -45,24 +45,24 @@
   "t": 45.03,
   "file": "v7.wav",
   "text": "Install it on premises, or on any cloud.",
-  "dur": 3.05
+  "dur": 2.95
  },
  {
-  "t": 48.33,
+  "t": 48.23,
   "file": "v8.wav",
-  "text": "Build your own studios without code, and open them any time.",
-  "dur": 3.66
+  "text": "Build your own studios, and open them any time.",
+  "dur": 2.86
  },
  {
-  "t": 52.24,
+  "t": 51.34,
   "file": "v9.wav",
   "text": "Export gold data to ClickHouse, or your own database.",
-  "dur": 3.69
+  "dur": 3.76
  },
  {
-  "t": 56.18,
+  "t": 55.35,
   "file": "v10.wav",
   "text": "Prooflix. Your data, under your roof.",
-  "dur": 2.95
+  "dur": 2.83
  }
 ]

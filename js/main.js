@@ -141,10 +141,10 @@
         done();
       };
     });
-    view.src = 'film/prooflix-products-film.html?render&v=5';
+    view.src = 'film/prooflix-products-film.html?render&v=6';
     video.parentNode.insertBefore(view, video);
 
-    var bytes = fetch('assets/prooflix-film-voice.wav?v=5').then(function (r) {
+    var bytes = fetch('assets/prooflix-film-voice.wav?v=6').then(function (r) {
       if (!r.ok) throw new Error('voice');
       return r.arrayBuffer();
     });
