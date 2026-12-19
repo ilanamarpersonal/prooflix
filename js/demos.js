@@ -34,6 +34,7 @@
       show(key);
     }
     tabs.forEach(function (b) { b.addEventListener('click', function () { choose(b.dataset.key); }); });
+    figure.addEventListener('click', function () { figure.classList.add('touched'); }); // the buttons stop glowing
     figure.hidden = false;
     return {
       stage: figure.querySelector('.demo-stage'),
@@ -46,8 +47,7 @@
     ingestion: function (figure) {
       var SOURCES = {
         db: { icon: 'db', name: 'Your database', table: 'orders', head: ['Order', 'Customer', 'Amount'], rows: [['1041', 'John Smith', '1,200'], ['1042', 'Anna Lee', '88'], ['1043', 'Omar Diaz', '640']],
-          more: [['1044', 'Mia Chen', '310'], ['1045', 'Leo Rossi', '95'], ['1046', 'Sara Cohen', '720']],
-          button: 'Run it again', first: 'The first run copies the whole table.', next: 'The next run brings only the new row.' },
+          first: 'The first run copies the whole table. After that, each run brings only new and changed rows.' },
         change: { icon: 'change', name: 'Live changes', table: 'orders', head: ['Order', 'Customer', 'Status'], rows: [['1041', 'John Smith', 'New'], ['1042', 'Anna Lee', 'New'], ['1043', 'Omar Diaz', 'New']],
           states: ['New', 'Paid', 'Shipped'], button: 'Change a row in the source', first: 'Your copy is the same as the source.', next: 'The row changed in the source, and your copy followed.' },
         stream: { icon: 'stream', name: 'Kafka topic', table: 'sensor_events', head: ['Time', 'Sensor', 'Value'], rows: [['10:01', 'Tank A', '71'], ['10:02', 'Tank B', '64'], ['10:03', 'Tank A', '73']],
@@ -64,14 +64,15 @@
         [['db', 'Database'], ['change', 'Live changes'], ['stream', 'Kafka'], ['cloud', 'Cloud storage'], ['file', 'Files']],
         function (key) {
           var s = SOURCES[key], rows = s.rows.map(function (r) { return r.slice(); }), step = 0;
-          ui.stage.innerHTML = '<div class="demo-flow"><div class="demo-source">' + icon(s.icon) + '<strong>' + s.name + '</strong><button type="button" class="demo-act">' + s.button + '</button></div>' +
+          ui.stage.innerHTML = '<div class="demo-flow"><div class="demo-source">' + icon(s.icon) + '<strong>' + s.name + '</strong>' + (s.button ? '<button type="button" class="demo-act">' + s.button + '</button>' : '') + '</div>' +
             '<span class="demo-dots" aria-hidden="true"></span><div class="demo-card"><p class="demo-title"><strong>' + s.table + '</strong><span></span></p><div class="demo-table"></div></div></div>';
           function draw(mark) {
             var shown = rows.slice(-4);
             ui.stage.querySelector('.demo-table').innerHTML = table(s.head, shown, shown.map(function (r) { return mark === undefined ? 'in' : r === mark ? 'new' : ''; }));
             ui.stage.querySelector('.demo-title span').textContent = rows.length + ' rows';
           }
-          ui.stage.querySelector('.demo-act').addEventListener('click', function () {
+          var act = ui.stage.querySelector('.demo-act');
+          if (act) act.addEventListener('click', function () {
             var row;
             if (s.states) {
               row = rows[step % rows.length];
@@ -92,29 +93,164 @@
     },
 
     pipelines: function (figure) {
+      // Each row as it arrived and as it should be. misread: its amount when the number format is not fixed
+      var ROWS = [
+        { raw: ['jOHN  smith', 'north', '12/3/26', '1200,5'], clean: ['John Smith', 'North', '2026-12-03', '1,200.50'], misread: 12005, value: 1200.5 },
+        { raw: ['jOHN  smith', 'north', '12/3/26', '1200,5'], clean: ['John Smith', 'North', '2026-12-03', '1,200.50'], misread: 12005, value: 1200.5, copy: true },
+        { raw: ['ANNA lee', 'EAST', '4-12-26', '88'], clean: ['Anna Lee', 'East', '2026-12-04', '88.00'], misread: 88, value: 88 },
+        { raw: ['omar Diaz', 'North', '2026.12.05', '640'], clean: ['Omar Diaz', 'North', '2026-12-05', '640.00'], misread: 640, value: 640 }
+      ];
+      var HEAD = ['Customer', 'Region', 'Date', 'Amount'];
+      var STEPS = [
+        ['copy', 'Remove duplicates', 'The second John Smith row was the same order twice, so it is gone.', 'The same order is in the table twice again.'],
+        ['text', 'Fix names', 'Names and regions are now written the same way.', 'Names and regions are written in different ways again.'],
+        ['date', 'One date format', 'Every date now has the same format.', 'Dates are in three different formats again.'],
+        ['num', 'One number format', 'Every amount is now a proper number.', 'The amount 1200,5 can be misread as 12005 again.']
+      ];
+      var FIXED_BY = ['text', 'text', 'date', 'num'];
+      var WRONG = [
+        'This name has mixed capital letters or extra spaces. Silver fixes that.',
+        'The same region is spelled in different ways. Silver writes it one way.',
+        'Dates arrived in three different formats. Silver uses one.',
+        'A comma is used as the decimal point, so 1200,5 could be read as 12005. Silver makes it a proper number.'
+      ];
+      var on = { copy: false, text: false, date: false, num: false }, cleaned = false, running = false, timer = null, view = 'region', layer;
+      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       var money = function (v) { return v.toLocaleString('en-US', { minimumFractionDigits: 2 }); };
+      function stop() { clearTimeout(timer); running = false; }
+      function off() { return STEPS.filter(function (s) { return !on[s[0]]; }); }
+      function all() { stop(); STEPS.forEach(function (s) { on[s[0]] = true; }); }
+      function rows() { return ROWS.filter(function (r) { return !(r.copy && on.copy); }); }
+      function cell(r, c) { return on[FIXED_BY[c]] ? r.clean[c] : r.raw[c]; }
+
+      function bronze(box) {
+        box.innerHTML = table(HEAD, ROWS.map(function (r) {
+          return r.raw.map(function (v, c) {
+            var messy = c < 3 ? v !== r.clean[c] : v.indexOf(',') > 0;
+            return messy || r.copy ? '<button type="button" class="demo-raw" aria-pressed="false" data-why="' + (r.copy ? 'copy' : c) + '">' + v + '</button>' : v;
+          });
+        }), ROWS.map(function (r) { return r.copy ? 'in bad' : 'in'; }));
+        box.querySelectorAll('.demo-raw').forEach(function (b) {
+          b.addEventListener('click', function () {
+            box.querySelectorAll('.demo-raw').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+            ui.say(b.dataset.why === 'copy' ? 'This row arrived twice. Bronze keeps it, and silver removes it.' : WRONG[b.dataset.why]);
+          });
+        });
+        ui.say('Bronze keeps the data exactly as it arrived. Press a marked value to see what is wrong with it.');
+      }
+
+      function silver(box) {
+        box.innerHTML = '<div class="demo-fixes" role="group" aria-label="Cleaning steps">' + STEPS.map(function (s) {
+          return '<button type="button" data-step="' + s[0] + '">' + s[1] + '</button>';
+        }).join('') + '</div><div class="demo-table"></div>';
+        function draw(changed) {
+          box.querySelectorAll('[data-step]').forEach(function (b) { b.setAttribute('aria-pressed', String(on[b.dataset.step])); });
+          box.querySelector('.demo-table').innerHTML = table(HEAD, rows().map(function (r) {
+            return HEAD.map(function (h, c) {
+              return '<span class="' + (on[FIXED_BY[c]] ? 'demo-ok' : 'demo-raw') + (FIXED_BY[c] === changed ? ' flash' : '') + '">' + cell(r, c) + '</span>';
+            });
+          }), rows().map(function (r) { return r.copy ? 'bad' : ''; }));
+        }
+        function set(step, value) {
+          on[step[0]] = value;
+          draw(step[0]);
+          ui.say(value ? step[2] : step[3]);
+        }
+        box.querySelectorAll('[data-step]').forEach(function (b, i) {
+          b.addEventListener('click', function () { stop(); set(STEPS[i], !on[STEPS[i][0]]); });
+        });
+        function done() { ui.say(off().length ? 'Some cleaning steps are off. Look at gold to see what that does to the result.' : 'The data is clean. Switch a step off, then look at gold.'); }
+        if (cleaned || still) { if (!cleaned) all(); cleaned = true; draw(); done(); return; }
+        // The first visit: the steps run one after the other
+        cleaned = running = true;
+        draw();
+        ui.say('The pipeline is cleaning the data\u2026');
+        (function next(i) {
+          timer = setTimeout(function () {
+            if (i === STEPS.length) { stop(); return done(); }
+            set(STEPS[i], true);
+            next(i + 1);
+          }, i ? 1200 : 600);
+        })(0);
+      }
+
+      function gold(box) {
+        if (!cleaned) { all(); cleaned = true; }
+        var by = view === 'region' ? 1 : 2, groups = [], missing = off();
+        // dates don't change a total by region, and names don't change a total by day
+        var harmful = missing.filter(function (s) { return s[0] !== (view === 'region' ? 'date' : 'text'); });
+        rows().forEach(function (r) {
+          var name = cell(r, by), v = on.num ? r.value : r.misread, g = groups.filter(function (x) { return x[0] === name; })[0];
+          if (!g) groups.push(g = [name, 0, []]);
+          g[1] += v;
+          g[2].push([cell(r, 0), v]);
+        });
+        box.innerHTML = '<div class="demo-title"><strong>Sales by ' + view + '</strong><button type="button" class="demo-link">Show by ' + (view === 'region' ? 'day' : 'region') + '</button></div>' +
+          bars(groups, Math.max.apply(null, groups.map(function (g) { return g[1]; })), money, true) + '<p class="demo-records" hidden></p>' +
+          (missing.length ? '<button type="button" class="demo-act demo-repair">Turn on every cleaning step</button>' : '');
+        box.classList.toggle('wrong', harmful.length > 0);
+        box.querySelector('.demo-link').addEventListener('click', function () { view = view === 'region' ? 'day' : 'region'; gold(box); box.querySelector('.demo-link').focus({ preventScroll: true }); });
+        if (missing.length) box.querySelector('.demo-repair').addEventListener('click', function () { all(); gold(box); box.querySelector('.demo-link').focus({ preventScroll: true }); });
+        box.querySelectorAll('.demo-bar').forEach(function (b) {
+          b.setAttribute('aria-pressed', 'false');
+          b.addEventListener('click', function () {
+            var g = groups[b.dataset.bar], list = box.querySelector('.demo-records');
+            box.querySelectorAll('.demo-bar').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+            list.hidden = false;
+            list.innerHTML = g[2].map(function (r) { return '<span>' + r[0] + ': <b>' + money(r[1]) + '</b></span>'; }).join('');
+          });
+        });
+        ui.say(harmful.length ? 'This result can\u2019t be trusted. Still off in silver: ' + harmful.map(function (s) { return s[1].toLowerCase(); }).join(', ') + '.' :
+          missing.length ? 'These totals are right, but one cleaning step is still off: ' + missing[0][1].toLowerCase() + '.' :
+          'Gold adds the clean rows up into a result people can use. Press a bar to see its rows.');
+      }
+
+      var order = ['bronze', 'silver', 'gold'], show = { bronze: bronze, silver: silver, gold: gold };
       var ui = frame(figure, 'Choose a layer', [['bronze', 'Bronze'], ['silver', 'Silver'], ['gold', 'Gold']], function (key) {
-        var body = {
-          bronze: function () {
-            return table(['Customer', 'Region', 'Date', 'Amount'], [['jOHN  smith', 'north', '12/3/26', '1200,5'], ['jOHN  smith', 'north', '12/3/26', '1200,5'], ['ANNA lee', 'EAST', '4-12-26', '88'], ['omar Diaz', 'North', '2026.12.05', '640']], ['in', 'in bad', 'in', 'in']);
-          },
-          silver: function () {
-            return table(['Customer', 'Region', 'Date', 'Amount'], [['John Smith', 'North', '2026-12-03', '1,200.50'], ['Anna Lee', 'East', '2026-12-04', '88.00'], ['Omar Diaz', 'North', '2026-12-05', '640.00']], ['in', 'in', 'in']);
-          },
-          gold: function () { return '<p class="demo-title"><strong>Sales by region</strong></p>' + bars([['North', 1840.5], ['East', 88]], 1840.5, money); }
-        };
-        var says = {
-          bronze: 'Bronze keeps the data exactly as it arrived, even the duplicate row and the mixed formats.',
-          silver: 'Silver removed the duplicate and put names, regions, dates and amounts into one format.',
-          gold: 'Gold adds the clean rows up into a result people can use.'
-        };
-        var order = ['bronze', 'silver', 'gold'], at = order.indexOf(key);
+        if (running) all(); // left while the steps were still running: finish them
+        var at = order.indexOf(key);
         ui.stage.innerHTML = '<ol class="demo-steps" aria-hidden="true">' + order.map(function (k, i) {
           return '<li class="' + k + (i <= at ? ' on' : '') + '"></li>';
-        }).join('') + '</ol><div class="demo-card layer-' + key + '">' + body[key]() + '</div>';
-        ui.say(says[key]);
+        }).join('') + '</ol><div class="demo-card layer-' + key + '"></div>';
+        layer = key;
+        show[key](ui.stage.querySelector('.demo-card'));
       });
       ui.choose('bronze');
+
+      // While nobody touches it, the image moves from layer to layer by itself, but only when it is on screen
+      if (still || !window.IntersectionObserver) return;
+      var auto = true, visible = false, turn = null, says = figure.querySelector('.demo-says');
+      var play = document.createElement('button');
+      play.type = 'button';
+      play.className = 'demo-play';
+      figure.querySelector('.demo-tabs').appendChild(play);
+      function go(key) {
+        clearTimeout(turn);
+        if (key === 'bronze') { stop(); cleaned = false; STEPS.forEach(function (s) { on[s[0]] = false; }); }
+        var wait = key === 'bronze' ? 3000 : key === 'gold' ? 4500 : cleaned ? 3000 : 7400; // silver: the four steps take 5.4 s
+        ui.choose(key);
+        turn = setTimeout(function () { go(order[(order.indexOf(key) + 1) % 3]); }, wait);
+      }
+      function setAuto(value) {
+        auto = value;
+        clearTimeout(turn);
+        play.setAttribute('aria-label', auto ? 'Pause the automatic movement' : 'Play the layers automatically');
+        play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (auto ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5l11 7-11 7z') + '"/></svg>';
+        says.setAttribute('aria-live', auto ? 'off' : 'polite'); // don't read every step aloud
+      }
+      play.addEventListener('click', function () { setAuto(!auto); if (auto) go('bronze'); });
+      function touched(e) { if (auto && !play.contains(e.target)) setAuto(false); }
+      figure.addEventListener('pointerdown', touched, true);
+      figure.addEventListener('click', touched, true);
+      figure.addEventListener('focusin', touched);
+      setAuto(true);
+      new IntersectionObserver(function (entries) {
+        var now = entries[entries.length - 1].isIntersecting;
+        if (now === visible) return;
+        visible = now;
+        clearTimeout(turn);
+        if (auto && visible) go(layer);
+      }, { threshold: 0.4 }).observe(figure);
     },
 
     insights: function (figure) {
