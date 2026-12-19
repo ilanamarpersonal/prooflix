@@ -13,7 +13,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prooflix – On-Prem Data Platform: Ingestion, Medallion Pipelines, AI Insights</title>
-  <meta name="description" content="Prooflix is an on-prem data platform made of three products: Ingestion, Medallion Pipelines, and Insights &amp; Action with AI search. One system layer runs them on Kubernetes, in your data center or on Azure, Google Cloud or AWS.">
+  <meta name="description" content="Prooflix is an AI-based, on-prem data platform: Ingestion, Medallion Pipelines, and Insights &amp; Action. Connect your AI tools over MCP and use external models. Runs on Kubernetes, in your data center or any cloud.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#FFFFFF">
   <link rel="canonical" href="https://www.prooflix.com/">
@@ -62,11 +62,11 @@
       "@type": "SoftwareApplication",
       "name": "Prooflix",
       "alternateName": "Prooflix on-prem data platform",
-      "keywords": "data platform on prem, on-prem data platform, self-hosted data platform, data ingestion, medallion architecture, Spark pipelines, AI search, Kubernetes",
+      "keywords": "data platform on prem, on-prem data platform, self-hosted data platform, data ingestion, medallion architecture, Spark pipelines, AI search, MCP, Kubernetes",
       "url": "https://www.prooflix.com/",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Kubernetes",
-      "description": "Self-hosted data platform made of three products, Ingestion, Medallion Pipelines and Insights & Action, with one system layer for users, alerts and real-time observability of the system and business pipelines. Installed on Kubernetes, on-premises or on any major cloud. Early-stage project; some features are in development.",
+      "description": "AI-based, self-hosted data platform that connects to AI apps and external models over MCP. It has three products, Ingestion, Medallion Pipelines and Insights & Action, with one system layer for users, alerts and real-time observability of the system and business pipelines. Installed on Kubernetes, on-premises or on any major cloud. Early-stage project; some features are in development.",
       "featureList": [
         "Ingestion: Database ingestion",
         "Ingestion: Change data capture",
@@ -86,6 +86,8 @@
         "Medallion Pipelines: SQL editor and catalog",
         "Medallion Pipelines: Export of results",
         "Insights & Action: AI search",
+        "Insights & Action: MCP connection",
+        "Insights & Action: External models",
         "Insights & Action: Object model",
         "Insights & Action: Fast search",
         "Insights & Action: Rules with automatic action",
@@ -161,6 +163,14 @@
         },
         {
           "@type": "Question",
+          "name": "Can I connect my own AI tools and models?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The built-in AI uses Claude models through your own account. You can also connect AI apps and agents that support MCP over HTTP, and they work with the models they already use. A connected app reads data as the user who connected it, sees only what an admin opened to AI, and can only propose actions for that user to approve. An admin turns the MCP connection on."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Can Prooflix act on its own?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -209,6 +219,7 @@
     </button>
     <nav id="site-nav" class="site-nav">
       <a href="#film">Film</a>
+      <a href="#ai">AI</a>
       <a href="#features">Features</a>
       <a href="#install">Installation</a>
       <a href="#studios">Studios</a>
@@ -227,8 +238,9 @@
       <div class="hero-copy">
         <h1>One complete <span class="accent">data platform.</span></h1>
         <p class="lead">
-          Prooflix brings your data in, turns it into something you can trust, and helps you act on it.
-          Each product owns one part of that work, and all of it runs on&#8209;premises, under your control.
+          Prooflix is an AI&#8209;based platform that brings your data in, turns it into something you can trust, and helps
+          you act on it. Connect your own AI tools over MCP and use external models, while the platform runs
+          on&#8209;premises, under your control.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#film">Watch the one-minute film</a>
@@ -266,7 +278,7 @@
               <span class="num">3</span>
               <strong>Insights &amp; Action</strong>
               <span class="map-resp">Investigates, explains and acts</span>
-              <span class="map-points"><span>AI search</span><span>Insights from the data</span><span>Automatic action on rules</span></span>
+              <span class="map-points"><span>AI search and MCP</span><span>Insights from the data</span><span>Automatic action on rules</span></span>
             </a>
           </div>
         </div>
@@ -314,6 +326,33 @@
         <button type="button" data-t="41.4">Installation</button>
         <button type="button" data-t="46.8">Studios</button>
         <button type="button" data-t="50.7">Export</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI -->
+  <section id="ai" class="section section-soft">
+    <div class="container split">
+      <div>
+        <h2>AI at the core, open to external models</h2>
+        <p class="sub">
+          Prooflix uses AI to answer questions in plain words, write queries, and explain why a pipeline failed.
+          You can also connect your own AI apps and agents over MCP, the open standard that links AI to data,
+          and let the models they use work with data you can trust.
+        </p>
+        <ul class="list list-check">
+          <li>An admin decides which data AI can read</li>
+          <li>Sensitive values are always hidden from it</li>
+          <li>Connected apps propose actions, and a person approves them</li>
+        </ul>
+      </div>
+      <div class="export">
+        <div class="export-gold"><strong>Your trusted data</strong><span>only what an admin opens to AI</span></div>
+        <div class="export-targets">
+          <div class="flow-in"><strong>Built-in AI</strong><span>Claude models, through your own account</span></div>
+          <p class="or">and</p>
+          <div class="flow-in"><strong>Your AI apps and agents</strong><span>Connected over MCP, with the external models they use</span></div>
+        </div>
       </div>
     </div>
   </section>
@@ -370,6 +409,8 @@
         </header>
         <dl class="features">
           <div><dt>AI search</dt><dd>Answers questions asked in plain words and draws a chart when you ask for one. Every number links to the records behind it.</dd></div>
+          <div><dt>MCP connection</dt><dd>Connects AI apps and agents, such as Claude Desktop or your own, to your data through the open MCP standard.</dd></div>
+          <div><dt>External models</dt><dd>Lets each connected app work with the model it runs on. It can propose actions, and you approve them.</dd></div>
           <div><dt>Object model</dt><dd>Turns tables into things people recognise, such as customers, accounts or vehicles, and the links between them.</dd></div>
           <div><dt>Fast search</dt><dd>Finds any record by typing part of it, across millions of records.</dd></div>
           <div><dt>Rules with automatic action</dt><dd>Watches your data and reacts when a rule is met. It can notify people, run an action, or both.</dd></div>
@@ -556,6 +597,10 @@
           <p>AI search uses Claude through your own account, and an admin can turn it off. It can read only the data types an admin opens to it, and sensitive values are always hidden from it.</p>
         </article>
         <article class="faq-item">
+          <h3>Can I connect my own AI tools and models?</h3>
+          <p>Yes. The built-in AI uses Claude models through your own account. You can also connect AI apps and agents that support MCP over HTTP, and they work with the models they already use. A connected app reads data as the user who connected it, sees only what an admin opened to AI, and can only propose actions for that user to approve. An admin turns the MCP connection on.</p>
+        </article>
+        <article class="faq-item">
           <h3>Can Prooflix act on its own?</h3>
           <p>Yes, within rules you set. When data meets a rule, Prooflix can notify people or run an action you chose, with the permissions of the person who made the rule, and it records what it did.</p>
         </article>
@@ -632,6 +677,7 @@
     </div>
     <nav class="footer-links">
       <a href="#film">Film</a>
+      <a href="#ai">AI</a>
       <a href="#ingestion">Ingestion</a>
       <a href="#pipelines">Medallion Pipelines</a>
       <a href="#insights">Insights &amp; Action</a>
