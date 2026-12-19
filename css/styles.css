@@ -230,7 +230,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .section-film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 16px; background: #050B20; border: 1px solid rgba(255, 255, 255, 0.16); }
 .film-error { margin-top: 12px; color: #fff; }
 .film-error a { color: var(--amber); text-decoration: underline; }
-.chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.chapters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
 .chapters button {
   font: inherit; font-size: 0.92rem; font-weight: 500; color: #fff; cursor: pointer;
   background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; padding: 9px 14px;
@@ -420,6 +420,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--orange); outlin
 @media (max-width: 720px) {
   .section { padding: 60px 0; }
   .hero { padding: 48px 0 40px; }
+  .hero-copy .hero-actions { flex-wrap: nowrap; gap: 8px; }
+  .hero-copy .hero-actions .btn { font-size: clamp(0.66rem, 3.5vw, 0.95rem); padding-left: min(2.6vw, 22px); padding-right: min(2.6vw, 22px); white-space: nowrap; }
   .nav-toggle { display: flex; }
   .site-nav {
     display: none;
