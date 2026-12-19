@@ -1,31 +1,34 @@
 WEBVTT
 
-00:00:01.100 --> 00:00:03.810
-Prooflix is one complete data platform.
+00:00:01.100 --> 00:00:05.330
+Prooflix is one complete data platform, with AI at its core.
 
-00:00:04.060 --> 00:00:06.990
-Each product takes care of one part of the journey.
+00:00:05.580 --> 00:00:07.810
+Three products cover the whole journey.
 
-00:00:07.240 --> 00:00:15.370
-Ingestion brings in data from databases, files, cloud storage and live streams, on a schedule or as it changes.
+00:00:08.060 --> 00:00:13.980
+Ingestion brings in your data from databases, files, cloud storage and live streams.
 
-00:00:15.620 --> 00:00:24.140
-Medallion Pipelines turn raw data into real data. Bronze keeps it raw, silver cleans it, and gold is ready for decisions.
+00:00:14.230 --> 00:00:21.220
+Medallion Pipelines turn raw data into real data: bronze, silver, then gold, ready for decisions.
 
-00:00:24.390 --> 00:00:31.840
-With Insights and Action, you ask in plain words and get an answer you can check, and when a rule is met, it acts automatically.
+00:00:21.470 --> 00:00:30.630
+With Insights and Action, AI helps you understand your data better: ask in plain words, see what is behind the numbers, and check every answer.
 
-00:00:32.090 --> 00:00:41.590
-One system layer looks after all three, with real-time observability of the system and your business pipelines, and alerts by email, Slack or Teams.
+00:00:30.880 --> 00:00:37.480
+Connect your own AI apps over MCP, and their external models work with the same trusted data.
 
-00:00:41.840 --> 00:00:46.890
-Install it on Kubernetes, on premises or on any cloud computing platform.
+00:00:37.730 --> 00:00:44.780
+One system layer adds real-time observability of the system and your business pipelines, and sends the alerts.
 
-00:00:47.140 --> 00:00:50.830
+00:00:45.030 --> 00:00:48.080
+Install it on premises, or on any cloud.
+
+00:00:48.330 --> 00:00:51.990
 Build your own studios without code, and open them any time.
 
-00:00:51.080 --> 00:00:54.890
-Export gold data to ClickHouse or to your own database.
+00:00:52.240 --> 00:00:55.930
+Export gold data to ClickHouse, or your own database.
 
-00:00:55.140 --> 00:00:58.270
+00:00:56.180 --> 00:00:59.130
 Prooflix. Your data, under your roof.

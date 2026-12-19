@@ -18,7 +18,7 @@ const cues = []
 const FIRST = 1.1, PAUSE = 0.55, TAIL = 0.3 // seconds: first word, silence between lines, natural fade after each line
 // Lines are read in passages, each starting with the last line of the one before (then dropped),
 // so every line is spoken as a continuation and not as a fresh start.
-const PASSAGES = [[0, 3], [2, 5], [4, 7], [6, 10]]
+const PASSAGES = [[0, 3], [2, 5], [4, 7], [6, 9], [8, 11]]
 
 // the silences in a recording, as [start, end] in samples
 function silences(audio, sr) {

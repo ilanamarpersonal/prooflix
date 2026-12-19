@@ -1,10 +1,11 @@
-Prooflix is one complete data platform.
-Each product takes care of one part of the journey.
-Ingestion brings in data from databases, files, cloud storage and live streams, on a schedule or as it changes.
-Medallion Pipelines turn raw data into real data. Bronze keeps it raw, silver cleans it, and gold is ready for decisions.
-With Insights and Action, you ask in plain words and get an answer you can check, and when a rule is met, it acts automatically.
-One system layer looks after all three, with real-time observability of the system and your business pipelines, and alerts by email, Slack or Teams.
-Install it on Kubernetes, on premises or on any cloud computing platform.
+Prooflix is one complete data platform, with AI at its core.
+Three products cover the whole journey.
+Ingestion brings in your data from databases, files, cloud storage and live streams.
+Medallion Pipelines turn raw data into real data: bronze, silver, then gold, ready for decisions.
+With Insights and Action, AI helps you understand your data better: ask in plain words, see what is behind the numbers, and check every answer.
+Connect your own AI apps over MCP, and their external models work with the same trusted data.
+One system layer adds real-time observability of the system and your business pipelines, and sends the alerts.
+Install it on premises, or on any cloud.
 Build your own studios without code, and open them any time.
-Export gold data to ClickHouse or to your own database.
+Export gold data to ClickHouse, or your own database.
 Prooflix. Your data, under your roof.

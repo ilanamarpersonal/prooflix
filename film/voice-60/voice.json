@@ -2,61 +2,67 @@
  {
   "t": 1.1,
   "file": "v0.wav",
-  "text": "Prooflix is one complete data platform.",
-  "dur": 2.71
+  "text": "Prooflix is one complete data platform, with AI at its core.",
+  "dur": 4.23
  },
  {
-  "t": 4.06,
+  "t": 5.58,
   "file": "v1.wav",
-  "text": "Each product takes care of one part of the journey.",
-  "dur": 2.93
+  "text": "Three products cover the whole journey.",
+  "dur": 2.23
  },
  {
-  "t": 7.24,
+  "t": 8.06,
   "file": "v2.wav",
-  "text": "Ingestion brings in data from databases, files, cloud storage and live streams, on a schedule or as it changes.",
-  "dur": 8.13
+  "text": "Ingestion brings in your data from databases, files, cloud storage and live streams.",
+  "dur": 5.92
  },
  {
-  "t": 15.62,
+  "t": 14.23,
   "file": "v3.wav",
-  "text": "Medallion Pipelines turn raw data into real data. Bronze keeps it raw, silver cleans it, and gold is ready for decisions.",
-  "dur": 8.52
+  "text": "Medallion Pipelines turn raw data into real data: bronze, silver, then gold, ready for decisions.",
+  "dur": 6.99
  },
  {
-  "t": 24.39,
+  "t": 21.47,
   "file": "v4.wav",
-  "text": "With Insights and Action, you ask in plain words and get an answer you can check, and when a rule is met, it acts automatically.",
-  "dur": 7.45
+  "text": "With Insights and Action, AI helps you understand your data better: ask in plain words, see what is behind the numbers, and check every answer.",
+  "dur": 9.16
  },
  {
-  "t": 32.09,
+  "t": 30.88,
   "file": "v5.wav",
-  "text": "One system layer looks after all three, with real-time observability of the system and your business pipelines, and alerts by email, Slack or Teams.",
-  "dur": 9.5
+  "text": "Connect your own AI apps over MCP, and their external models work with the same trusted data.",
+  "dur": 6.6
  },
  {
-  "t": 41.84,
+  "t": 37.73,
   "file": "v6.wav",
-  "text": "Install it on Kubernetes, on premises or on any cloud computing platform.",
-  "dur": 5.05
+  "text": "One system layer adds real-time observability of the system and your business pipelines, and sends the alerts.",
+  "dur": 7.05
  },
  {
-  "t": 47.14,
+  "t": 45.03,
   "file": "v7.wav",
+  "text": "Install it on premises, or on any cloud.",
+  "dur": 3.05
+ },
+ {
+  "t": 48.33,
+  "file": "v8.wav",
   "text": "Build your own studios without code, and open them any time.",
+  "dur": 3.66
+ },
+ {
+  "t": 52.24,
+  "file": "v9.wav",
+  "text": "Export gold data to ClickHouse, or your own database.",
   "dur": 3.69
  },
  {
-  "t": 51.08,
-  "file": "v8.wav",
-  "text": "Export gold data to ClickHouse or to your own database.",
-  "dur": 3.81
- },
- {
-  "t": 55.14,
-  "file": "v9.wav",
+  "t": 56.18,
+  "file": "v10.wav",
   "text": "Prooflix. Your data, under your roof.",
-  "dur": 3.13
+  "dur": 2.95
  }
 ]

@@ -92,7 +92,7 @@
     function heard() { return source && audio.state === 'running'; }
     function tick() { return heard() ? audio.currentTime : performance.now() / 1000; }
     function show() {
-      view.contentWindow.renderAt(at || playing ? Math.min(at, END - 0.01) : 40.9); // at rest, the same picture as the poster
+      view.contentWindow.renderAt(at || playing ? Math.min(at, END - 0.01) : 44.2); // at rest, the same picture as the poster
       slider.value = at;
       clock.textContent = '0:' + ('0' + Math.floor(Math.min(at, 59))).slice(-2) + ' / 1:00';
     }
@@ -141,10 +141,10 @@
         done();
       };
     });
-    view.src = 'film/prooflix-products-film.html?render&v=4';
+    view.src = 'film/prooflix-products-film.html?render&v=5';
     video.parentNode.insertBefore(view, video);
 
-    var bytes = fetch('assets/prooflix-film-voice.wav?v=4').then(function (r) {
+    var bytes = fetch('assets/prooflix-film-voice.wav?v=5').then(function (r) {
       if (!r.ok) throw new Error('voice');
       return r.arrayBuffer();
     });

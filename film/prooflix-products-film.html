@@ -78,12 +78,12 @@ function flow(p0, p3, t, n, speed, color, alpha) {
 }
 
 // ---------- timeline (matches voice-60/lines.txt) ----------
-const T = { world: 3.56, ingest: 7.07, med: 15.47, ins: 24.05, sys: 32.01, inst: 41.58, studio: 46.93, exp: 50.82, end: 54.6 };
+const T = { world: 5.08, ingest: 7.89, med: 14.08, ins: 21.13, mcp: 30.68, sys: 37.65, inst: 44.77, studio: 48.12, exp: 51.98, end: 55.64 };
 // when each product is the subject (0..1): neighbours dim while one of them is
 const focus = {
   ingest: t => win(t, T.ingest, T.med + 0.5, 1.1),
   med: t => win(t, T.med, T.ins + 0.5, 1.1),
-  ins: t => win(t, T.ins, T.sys + 0.5, 1.1)
+  ins: t => win(t, T.ins, T.mcp + 0.5, 1.1)
 };
 const anyFocus = t => Math.max(focus.ingest(t), focus.med(t), focus.ins(t));
 
@@ -100,8 +100,8 @@ const CAM = [
   [0, 985, 520, 0.95, 960, 500], [T.ingest - 0.6, 985, 520, 0.95, 960, 500],
   [T.ingest + 1.2, 530, 550, ZM, SX, SY], [T.med - 0.6, 530, 550, ZM, SX, SY],
   [T.med + 1.2, 990, 550, ZM, SX, SY], [T.ins - 0.6, 990, 550, ZM, SX, SY],
-  [T.ins + 1.2, 1450, 550, ZM, SX, SY], [T.sys - 0.6, 1450, 550, ZM, SX, SY],
-  [T.sys + 1.2, 985, 525, 0.98, 960, 508], [DURATION, 985, 525, 0.98, 960, 508]
+  [T.ins + 1.2, 1450, 550, ZM, SX, SY], [T.mcp + 0.6, 1450, 550, ZM, SX, SY],
+  [T.mcp + 1.8, 985, 525, 0.98, 960, 508], [DURATION, 985, 525, 0.98, 960, 508]
 ];
 function camera(t) {
   let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
@@ -135,7 +135,7 @@ const OUT = ['Your studios', 'Built-in ClickHouse', 'External database'];
 // export goes to one database or the other, so their flows take turns: 1 = the built-in one, 0 = the external one
 const turn = t => Math.max(0, Math.min(1, 0.5 + 4 * Math.sin((t - T.world) * Math.PI / 3)));
 function drawOutputs(t) {
-  const a = pop(T.world + 1.6, t, 0.8) * (1 - 0.6 * Math.max(focus.ingest(t), focus.med(t)));
+  const a = pop(T.world + 1.3, t, 0.8) * (1 - 0.6 * Math.max(focus.ingest(t), focus.med(t)));
   layer(a, () => {
     txt('YOUR TEAMS', 1822, 413, 16, C.muted, 700, 'center', SANS, 2);
     OUT.forEach((s, i) => { const y = 466 + i * 82; box(1730, y - 28, 184, 56, 14, C.soft, i && [turn(t), 1 - turn(t)][i - 1] > 0.5 ? C.gold : C.line); txt(s, 1822, y, 18, C.ink, 600, 'center'); });
@@ -152,7 +152,7 @@ function drawIngest(t) {
   layer(a, () => {
     panelFrame(p, f);
     METHODS.forEach(([m, d], i) => {
-      const y = PY + 112 + i * 60, on = T.ingest + 1.2 + i * 0.75, hot = f > 0 ? pop(on, t, 0.4) : 0;
+      const y = PY + 112 + i * 60, on = T.ingest + 1.8 + i * 0.65, hot = f > 0 ? pop(on, t, 0.4) : 0;
       box(p.x + 20, y - 25, PW - 40, 51, 12, hot > 0.5 ? 'rgba(255,121,0,0.13)' : C.soft, hot > 0.5 ? 'rgba(255,121,0,0.55)' : C.line, 1.2);
       dot(p.x + 42, y, 5, hot > 0.5 ? C.green : C.muted, 10 * hot);
       txt(m, p.x + 60, y - 9, 17, C.ink, 650); txt(d, p.x + 60, y + 11, 13, C.muted, 500);
@@ -180,14 +180,14 @@ function drawMed(t) {
         txt(name, X + 16, y + 20, 15, col, 800, 'left', SANS, 2); txt(desc, X + w - 16, y + 20, 14, C.muted, 500, 'right');
       });
     };
-    const kb = st(0), ks = st(2.3), kg = st(4.0);
+    const kb = st(0), ks = st(2.8), kg = st(3.6);
     lay(PY + 82, 108, C.bronze, 'BRONZE', 'raw, as it arrived', kb);
     lay(PY + 204, 94, C.silver, 'SILVER', 'cleaned and checked', ks);
     lay(PY + 312, 108, C.gold, 'GOLD', 'ready for decisions', kg);
     layer(kb, () => [['jOHN  smith', '12/3/26', '1200,5'], ['jOHN  smith', '12/3/26', '1200,5'], ['ANNA lee', '4-12-26', '88']].forEach((r, i) => {
       const y = PY + 128 + i * 21;
       r.forEach((v, j) => txt(v, X + 16 + [0, 150, 270][j], y, 14.5, '#E9C6A6', 500, 'left', MONO));
-      const strike = f > 0 ? sm(s0 + 1.6, s0 + 2.1, t) : 1;
+      const strike = f > 0 ? sm(s0 + 1.7, s0 + 2.2, t) : 1;
       if (i === 1) { ctx.strokeStyle = C.red; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X + 14, y); ctx.lineTo(X + 14 + 330 * strike, y); ctx.stroke(); }
     }));
     layer(ks, () => [['John Smith', '2026-12-03', '1,200.50'], ['Anna Lee', '2026-12-04', '88.00']].forEach((r, i) => {
@@ -197,50 +197,49 @@ function drawMed(t) {
     layer(kg, () => {
       txt('Sales by region', X + 16, PY + 356, 15, C.ink, 600); txt('business · defence · research', X + 16, PY + 392, 13, C.muted, 500);
       [0.5, 0.72, 0.42, 0.95, 0.63].forEach((v, i) => {
-        const h = 62 * v * (f > 0 ? pop(s0 + 4.1 + i * 0.12, t, 0.6) : 1);
+        const h = 62 * v * (f > 0 ? pop(s0 + 3.7 + i * 0.12, t, 0.6) : 1);
         ctx.fillStyle = C.gold; rr(X + 228 + i * 28, PY + 408 - h, 18, h, 4); ctx.fill();
       });
     });
     // records falling from layer to layer
-    if (f > 0.1) for (const [k, y0, col] of [[1.6, PY + 190, C.bronze], [3.4, PY + 298, C.silver]]) {
+    if (f > 0.1) for (const [k, y0, col] of [[2.1, PY + 190, C.bronze], [3.0, PY + 298, C.silver]]) {
       const u = clamp((t - s0 - k) / 0.8); if (u > 0 && u < 1) for (let i = 0; i < 5; i++) dot(X + 60 + i * 64, y0 + 14 * frac(u * 2 + i * 0.2), 4, col, 12);
     }
   });
   flow([p.x + PW, 550], [P.ins.x, 550], t, 3, 1.1, C.gold, a * 0.9);
 }
 
-// --- 3 Insights & Action: question, checked answer, rule, action
+// --- 3 Insights & Action: a question, its answer, what is behind it, and the rule that acts
 const Q = 'Which regions grew this month?';
 function drawInsight(t) {
   const [p, f, a] = panel('ins', t, pop(T.world + 1.3, t, 0.7));
-  const s0 = T.ins + 1.6, on = (k, d = 0.5) => Math.max(pop(s0 + k, t, d), 0.6 * (1 - sm(T.ins - 0.6, T.ins + 1.2, t)));
+  const on = (k, d = 0.5) => Math.max(pop(T.ins + k, t, d), 0.6 * (1 - sm(T.ins - 0.6, T.ins + 1.2, t)));
+  const source = (x, y, k) => layer(k, () => { box(x - 78, y - 12, 78, 24, 12, 'rgba(61,220,151,0.16)'); tick(x - 64, y, 5, C.green, 2.2); txt('Source', x - 52, y, 13, C.green, 650); });
   layer(a, () => {
     panelFrame(p, f);
     const X = p.x + 20, w = PW - 40;
     box(X, PY + 82, w, 46, 23, 'rgba(255,255,255,0.1)', C.amber, 1.6);
     ctx.strokeStyle = C.amber; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X + 24, PY + 103, 7, 0, 7); ctx.moveTo(X + 29, PY + 109); ctx.lineTo(X + 34, PY + 114); ctx.stroke();
-    const n = f > 0 ? Math.floor(clamp((t - s0) / 1.5) * Q.length) : Q.length;
+    const n = f > 0 ? Math.floor(clamp((t - T.ins - 2.6) / 1.8) * Q.length) : Q.length;
     txt(Q.slice(0, n), X + 46, PY + 106, 17, C.ink, 550);
-    layer(on(1.8), () => {
-      box(X, PY + 140, w, 132, 14, C.soft, C.line);
-      txt('North grew most, up 24%.', X + 16, PY + 162, 17, C.ink, 650);
-      box(X + w - 92, PY + 150, 78, 24, 12, 'rgba(61,220,151,0.16)'); tick(X + w - 78, PY + 162, 5, C.green, 2.2); txt('Source', X + w - 66, PY + 162, 13, C.green, 650);
+    layer(on(4.9), () => {
+      box(X, PY + 138, w, 118, 14, C.soft, C.line);
+      txt('North grew most, up 24%.', X + 16, PY + 160, 17, C.ink, 650);
       [['North', 0.95], ['East', 0.62], ['West', 0.4]].forEach(([r, v], i) => {
-        const y = PY + 192 + i * 26; txt(r, X + 16, y, 14, C.muted, 550);
-        box(X + 72, y - 8, 285 * v * on(2 + i * 0.15, 0.7), 16, 5, i ? 'rgba(255,184,11,0.5)' : C.amber);
+        const y = PY + 188 + i * 24; txt(r, X + 16, y, 14, C.muted, 550);
+        box(X + 72, y - 7, 285 * v * on(5.1 + i * 0.15, 0.7), 14, 5, i ? 'rgba(255,184,11,0.5)' : C.amber);
       });
     });
-    layer(on(4.6), () => {
-      box(X, PY + 284, w, 56, 14, 'rgba(255,121,0,0.12)', 'rgba(255,121,0,0.6)', 1.6);
-      box(X + 14, PY + 299, 56, 26, 8, C.orange); txt('RULE', X + 42, PY + 312, 14, C.bg0, 800, 'center');
-      txt('When stock falls below 100', X + 84, PY + 312, 17, C.ink, 600);
+    layer(on(6.4), () => {
+      box(X, PY + 266, w, 82, 14, 'rgba(255,184,11,0.1)', 'rgba(255,184,11,0.6)', 1.6);
+      txt('What is behind it?', X + 16, PY + 286, 14, C.amber, 700);
+      layer(on(6.9), () => { txt('Mostly one product: Filter 20 mm.', X + 16, PY + 309, 16.5, C.ink, 650); txt('Orders for it doubled in North.', X + 16, PY + 331, 14, C.muted, 500); });
     });
-    const act = on(5.8);
-    if (act > 0) { ctx.strokeStyle = C.orange; ctx.lineWidth = 2.5; layer(act, () => { ctx.beginPath(); ctx.moveTo(X + 42, PY + 341); ctx.lineTo(X + 42, PY + 357); ctx.stroke(); }); }
-    layer(act, () => {
-      box(X, PY + 358, w, 62, 14, 'rgba(61,220,151,0.12)', 'rgba(61,220,151,0.6)', 1.6);
-      dot(X + 42, PY + 389, 14, C.green, 10); tick(X + 42, PY + 389, 6, C.bg0, 3);
-      txt('Marked for reorder', X + 84, PY + 379, 17, C.ink, 650); txt('and the supply team is notified', X + 84, PY + 401, 14.5, C.muted, 500);
+    source(X + w - 14, PY + 160, on(8)); source(X + w - 14, PY + 286, on(8.2));
+    layer(0.6 + 0.4 * on(8.7), () => {
+      box(X, PY + 358, w, 62, 14, 'rgba(61,220,151,0.1)', 'rgba(61,220,151,0.5)', 1.6);
+      box(X + 14, PY + 376, 56, 26, 8, C.orange); txt('RULE', X + 42, PY + 389, 14, C.bg0, 800, 'center');
+      txt('When stock falls below 100', X + 84, PY + 379, 16, C.ink, 600); txt('mark it for reorder and tell the team', X + 84, PY + 401, 14, C.muted, 500);
     });
   });
 }
@@ -248,7 +247,7 @@ function drawInsight(t) {
 // --- the system layer wrapped around the products
 const SYS = ['Overview', 'User management', 'Alerts', 'Real-time observability'];
 function drawSystem(t) {
-  const base = 1 - 0.75 * anyFocus(t), d = sm(T.world + 1.7, T.world + 3.2, t), hot = win(t, T.sys + 0.6, T.inst + 0.6, 0.8);
+  const base = 1 - 0.75 * anyFocus(t), d = sm(T.world + 1.0, T.world + 2.2, t), hot = win(t, T.sys + 0.6, T.inst + 0.6, 0.8);
   if (d <= 0) return;
   layer(base, () => {
     ctx.save(); const len = 2 * (FR.w + FR.h);
@@ -256,21 +255,21 @@ function drawSystem(t) {
     ctx.shadowColor = C.orange; ctx.shadowBlur = 34 * hot;
     rr(FR.x, FR.y, FR.w, FR.h, 30); ctx.strokeStyle = brand(FR.x, FR.y, FR.x + FR.w, FR.y + FR.h); ctx.lineWidth = 3 + 2 * hot; ctx.stroke();
     ctx.restore();
-    layer(sm(T.world + 2.6, T.world + 3.4, t), () => {
+    layer(sm(T.world + 1.7, T.world + 2.4, t), () => {
       txt('SYSTEM LAYER', FR.x + 35, FR.y + 27, 16, C.amber, 800, 'left', SANS, 2);
       SYS.forEach((s, i) => {
         // order of the narration: observability, then alerts and where they are sent; the overview ties them together
-        const k = hot * pop(T.sys + [7.4, 1.2, 6.8, 2.5][i], t, 0.5), failed = hot > 0.3 && t > T.sys + 6.9;
+        const k = hot * pop(T.sys + [6.1, 1.0, 5.3, 1.7][i], t, 0.5), failed = hot > 0.3 && t > T.sys + 5.2;
         const w = 327, x = FR.x + 35 + i * 338, y = FR.y + 48, h = 110;
         box(x, y, w, h, 16, k > 0.3 ? 'rgba(255,121,0,0.16)' : C.panel, k > 0.3 ? C.orange : C.line, 1.6);
         txt(s, x + 18, y + 27, 21, C.ink, 700);
-        if (i === 0) { const c = hot > 0.3 && t > T.sys + 7.5 ? C.amber : C.green; dot(x + 27, y + 72, 7, c, 14); txt(c === C.amber ? '1 thing needs a look' : "Everything's running", x + 46, y + 73, 18, c, 600); }
+        if (i === 0) { const c = hot > 0.3 && t > T.sys + 6.1 ? C.amber : C.green; dot(x + 27, y + 72, 7, c, 14); txt(c === C.amber ? '1 thing needs a look' : "Everything's running", x + 46, y + 73, 18, c, 600); }
         if (i === 1) [['A', C.orange], ['B', C.amber], ['C', C.silver]].forEach(([u, c], j) => {
           ctx.globalAlpha = 1; dot(x + 34 + j * 94, y + 73, 16, c, 0); txt(u, x + 34 + j * 94, y + 74, 16, C.bg0, 800, 'center');
           txt(['Admin', 'User', 'User'][j], x + 56 + j * 94, y + 74, 15, C.muted, 550);
         });
         if (i === 2) {
-          const bad = k > 0.2, told = t > T.sys + 8;
+          const bad = k > 0.2, told = t > T.sys + 5.9;
           box(x + 16, y + 50, w - 32, 46, 11, bad ? 'rgba(255,107,107,0.2)' : C.soft, bad ? C.red : C.line, 1.4);
           dot(x + 36, y + 73, 6, bad ? C.red : C.muted, bad ? 8 + 8 * Math.sin(t * 8) : 0);
           txt(bad ? (told ? 'Sent: Email, Slack, Teams' : 'Pipeline failed') : 'No open alerts', x + 54, y + 74, 17, C.ink, 600);
@@ -286,9 +285,9 @@ function drawSystem(t) {
 }
 
 // --- where it runs
-const PLAT = [['On-premises', 0, 425, 2.1], ['Any cloud computing platform', 441, 719, 3.3]]; // label, x, width, when it lights up
+const PLAT = [['On-premises', 0, 425, 1.2], ['Any cloud computing platform', 441, 719, 2.2]]; // label, x, width, when it lights up
 function drawPlatform(t) {
-  const a = pop(T.world + 2.8, t, 0.7) * (1 - 0.8 * anyFocus(t)), hot = win(t, T.inst + 0.3, T.studio + 0.8, 0.6);
+  const a = pop(T.world + 1.8, t, 0.6) * (1 - 0.8 * anyFocus(t)), hot = win(t, T.inst + 0.3, T.studio + 0.8, 0.6);
   layer(a, () => {
     const y = FR.y + FR.h + 22, h = 84;
     box(FR.x, y, FR.w, h, 22, hot > 0.3 ? 'rgba(255,121,0,0.12)' : C.soft, hot > 0.3 ? C.orange : C.line, 2);
@@ -308,7 +307,7 @@ function background() {
 }
 // product scenes: the story on the left, the product itself on the right
 function sideBackdrop(t) {
-  layer(win(t, T.ingest - 0.6, T.sys + 1, 0.9), () => {
+  layer(win(t, T.ingest - 0.6, T.mcp + 1.2, 0.9), () => {
     const g = ctx.createLinearGradient(0, 0, 930, 0);
     g.addColorStop(0, '#071031'); g.addColorStop(0.86, '#071031'); g.addColorStop(1, 'rgba(7,16,49,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, 930, H);
@@ -331,6 +330,56 @@ function caption(t, a, b, title, sub) {
   layer(k, () => { txt(title, W / 2, 965 + y, 50, C.ink, 800, 'center', SANS, -0.5); txt(sub, W / 2, 1022 + y, 28, C.muted, 500, 'center'); });
 }
 function shade(a) { layer(a, () => { background(); }); }
+
+// MCP: the customer's own AI apps, with the models they use, work with the same data
+function drawMcp(t) {
+  const k = win(t, T.mcp - 0.4, T.sys + 0.7, 0.7), c = win(t, T.mcp, T.sys + 0.15, 0.7); if (k <= 0) return;
+  shade(k);
+  const at = (d, n = 0.5) => pop(T.mcp + d, t, n);
+  layer(c, () => {
+    ctx.translate(0, drift(c, t, T.mcp, T.sys));
+    const hub = [1335, 365], model = at(3.6);
+    txt('YOUR AI APPS', 1020, 180, 18, C.muted, 700, 'center', SANS, 2);
+    [['Claude Desktop', 0.5], ['Your own agent', 0.8], ['Another AI app', 1.1]].forEach(([n, d], i) => {
+      const y = 260 + i * 105, u = at(d);
+      flow([1160, y], [hub[0] - 76, hub[1]], t + i * 0.3, 3, 0.7, C.amber, at(2));
+      layer(u, () => {
+        box(880, y - 42, 280, 84, 16, C.panel, model > 0.5 ? C.amber : C.line, 2);
+        txt(n, 904, y - (model > 0 ? 13 * model : 0), 24, C.ink, 700);
+        layer(model, () => txt('with its own model', 904, y + 18, 18, C.amber, 600));
+      });
+    });
+    flow([1500, hub[1]], [hub[0] + 76, hub[1]], t, 3, 0.9, C.gold, at(2.3));
+    layer(at(1.8), () => {
+      ctx.save(); ctx.shadowColor = C.orange; ctx.shadowBlur = 30 + 12 * Math.sin(t * 3);
+      ctx.beginPath(); ctx.arc(...hub, 74, 0, 7); ctx.fillStyle = brand(hub[0] - 74, hub[1] - 74, hub[0] + 74, hub[1] + 74); ctx.fill(); ctx.restore();
+      txt('MCP', hub[0], hub[1] + 1, 42, C.bg0, 800, 'center');
+    });
+    layer(at(1.4), () => {
+      const hot = at(5.2);
+      txt('YOUR TRUSTED DATA', 1660, 180, 18, C.gold, 700, 'center', SANS, 2);
+      box(1500, 218, 320, 294, 20, `rgba(255,201,60,${0.08 + 0.1 * hot})`, C.gold, 2 + 1.5 * hot);
+      ['Customers', 'Orders', 'Products'].forEach((s, i) => { box(1524, 240 + i * 62, 272, 50, 11, 'rgba(255,255,255,0.07)', C.line); txt(s, 1544, 266 + i * 62, 21, C.ink, 600); tick(1770, 266 + i * 62, 7, C.green, 3); });
+      txt('Phone numbers', 1544, 452, 19, C.muted, 550); txt('hidden', 1780, 452, 19, C.muted, 650, 'right');
+      txt('and other sensitive values', 1544, 480, 16, C.muted, 500);
+    });
+    // what that gives: a question in the customer's own app, answered from Prooflix
+    layer(at(2.5), () => {
+      box(880, 590, 940, 290, 22, C.panel, C.line, 2);
+      dot(914, 628, 6, C.green, 10); txt('Your own agent, connected to Prooflix', 934, 629, 20, C.muted, 600);
+      box(1330, 656, 460, 56, 18, 'rgba(255,255,255,0.12)'); txt('Which customers need attention?', 1560, 685, 24, C.ink, 600, 'center');
+    });
+    layer(at(4.3), () => {
+      txt('Two customers are ordering less than last month.', 914, 752, 25, C.ink, 700);
+      [['Acme Parts', 0.62, 'down 38%'], ['Blue Valve', 0.79, 'down 21%']].forEach(([n, v, d], i) => {
+        const y = 800 + i * 42;
+        txt(n, 914, y, 21, C.muted, 600); box(1070, y - 10, 500, 20, 7, 'rgba(255,255,255,0.1)'); box(1070, y - 10, 500 * v * at(4.6 + i * 0.2, 0.7), 20, 7, C.orange);
+        txt(d, 1790, y, 21, C.ink, 650, 'right');
+      });
+    });
+  });
+  sideText(drift(c, t, T.mcp, T.sys), c, ['Open to', 'your own AI'], ['Connect AI apps and agents over MCP,', 'with the external models they use.'], 'An admin decides what AI can read');
+}
 
 // studio: widgets land on a board, then it is opened by the team
 function drawStudio(t) {
@@ -406,6 +455,7 @@ function intro(t) {
     layer(pop(0.5, t, 0.8), () => txt('Prooflix', W / 2, 540, 112, C.ink, 800, 'center', SANS, -2));
     layer(pop(1.4, t, 0.7), () => txt('One complete', W / 2 - 6, 660, 50, C.ink, 700, 'right'));
     layer(pop(1.9, t, 0.7), () => txt('data platform.', W / 2 + 8, 660, 50, C.orange, 700, 'left'));
+    layer(pop(3.2, t, 0.7), () => txt('With AI at its core', W / 2, 742, 42, C.ink, 600, 'center'));
   });
 }
 function finale(t) {
@@ -436,15 +486,15 @@ function render(t) {
   }
   sideBackdrop(t);
   side(t, T.ingest, T.med, '1', ['Ingestion'], ['Responsible for getting data in,', 'from every place it lives.'],
-    [[T.ingest + 1.8, 'Databases and files'], [T.ingest + 3.4, 'Cloud storage'], [T.ingest + 4.5, 'Live streams and changes'], [T.ingest + 6.2, 'Scheduled or continuous']]);
+    [[T.ingest + 2.4, 'Databases and files'], [T.ingest + 3.8, 'Cloud storage'], [T.ingest + 4.7, 'Live streams and changes']]);
   side(t, T.med, T.ins, '2', ['Medallion', 'Pipelines'], ['Responsible for turning raw data', 'into real data.'],
-    [[T.med + 3.4, 'Bronze: raw'], [T.med + 5.0, 'Silver: cleaned'], [T.med + 6.1, 'Gold: ready for decisions']]);
-  side(t, T.ins, T.sys, '3', ['Insights', '& Action'], ['Responsible for what the data', 'means, and what happens next.'],
-    [[T.ins + 2.5, 'AI search in plain words'], [T.ins + 3.9, 'Answers you can check'], [T.ins + 6.4, 'Automatic action on rules']]);
+    [[T.med + 3.7, 'Bronze: raw'], [T.med + 4.4, 'Silver: cleaned'], [T.med + 5.1, 'Gold: ready for decisions']]);
+  side(t, T.ins, T.mcp, '3', ['Insights', '& Action'], ['AI helps you understand your data', 'better, and act on it.'],
+    [[T.ins + 4.9, 'Ask in plain words'], [T.ins + 6.4, 'See what is behind the numbers'], [T.ins + 8, 'Check every answer']]);
   caption(t, T.world + 0.3, T.ingest + 0.3, 'Three products, each with its own job', 'Together they cover the whole journey, from source to decision.');
   caption(t, T.sys + 0.3, T.inst + 0.35, 'One system layer around them', 'Real-time observability of the system and your business pipelines.');
   caption(t, T.inst + 0.05, T.studio + 0.4, 'Installed where you decide', 'Runs on Kubernetes: on-premises or on any cloud computing platform.');
-  drawStudio(t); drawExport(t); watermark(t); intro(t); finale(t);
+  drawMcp(t); drawStudio(t); drawExport(t); watermark(t); intro(t); finale(t);
   const fb = 1 - sm(0, 0.4, t); if (fb > 0) { ctx.fillStyle = `rgba(5,11,32,${fb})`; ctx.fillRect(0, 0, W, H); }
 }
 window.renderAt = render;

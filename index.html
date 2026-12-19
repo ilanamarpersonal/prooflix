@@ -308,24 +308,25 @@
         <p class="sub">Follow the data from its source to a decision, and see what each product does along the way.</p>
       </div>
       <div class="film-frame">
-        <video id="film-video" poster="assets/prooflix-products-film-poster.jpg?v=9" controls playsinline preload="metadata" width="1920" height="1080" aria-label="One minute film explaining the Prooflix system flow and its three products">
-          <source src="assets/prooflix-film-mobile.mp4?v=4" type="video/mp4" media="(max-width: 720px)">
-          <source src="assets/prooflix-film.mp4?v=4" type="video/mp4">
-          <track kind="captions" src="assets/prooflix-products-film.vtt?v=8" srclang="en" label="English">
+        <video id="film-video" poster="assets/prooflix-products-film-poster.jpg?v=10" controls playsinline preload="metadata" width="1920" height="1080" aria-label="One minute film explaining the Prooflix system flow and its three products">
+          <source src="assets/prooflix-film-mobile.mp4?v=5" type="video/mp4" media="(max-width: 720px)">
+          <source src="assets/prooflix-film.mp4?v=5" type="video/mp4">
+          <track kind="captions" src="assets/prooflix-products-film.vtt?v=9" srclang="en" label="English">
         </video>
         <button type="button" class="film-pause" aria-label="Pause the film" hidden></button>
         <button type="button" class="film-play" id="film-play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Play the film</span></button>
         <div class="film-bar" id="film-bar" hidden><input type="range" min="0" max="60" step="0.1" value="0" aria-label="Position in the film"><span>0:00 / 1:00</span></div>
       </div>
-      <p class="film-error" id="film-error" role="status" hidden>The film could not start here. <a href="assets/prooflix-film-mobile.mp4?v=4">Open the film on its own page</a> <small></small></p>
+      <p class="film-error" id="film-error" role="status" hidden>The film could not start here. <a href="assets/prooflix-film-mobile.mp4?v=5">Open the film on its own page</a> <small></small></p>
       <div class="chapters" role="group" aria-label="Jump to a part of the film">
-        <button type="button" data-t="6.9">Ingestion</button>
-        <button type="button" data-t="15.3">Medallion Pipelines</button>
-        <button type="button" data-t="23.9">Insights &amp; Action</button>
-        <button type="button" data-t="31.9">System layer</button>
-        <button type="button" data-t="41.4">Installation</button>
-        <button type="button" data-t="46.8">Studios</button>
-        <button type="button" data-t="50.7">Export</button>
+        <button type="button" data-t="7.7">Ingestion</button>
+        <button type="button" data-t="13.9">Medallion Pipelines</button>
+        <button type="button" data-t="21">Insights &amp; Action</button>
+        <button type="button" data-t="30.5">Your AI over MCP</button>
+        <button type="button" data-t="37.5">System layer</button>
+        <button type="button" data-t="44.6">Installation</button>
+        <button type="button" data-t="48">Studios</button>
+        <button type="button" data-t="51.8">Export</button>
       </div>
     </div>
   </section>
@@ -695,7 +696,7 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=13"></script>
+<script src="js/main.js?v=14"></script>
 <script src="js/demos.js?v=2"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
