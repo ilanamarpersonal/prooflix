@@ -10,8 +10,8 @@ wrapped by one system layer. It installs on Kubernetes, on-premises or on any ma
 - `css/styles.css` – styles, white background, navy/orange palette taken from the logo
 - `js/main.js` – mobile menu toggle, film chapters, footer year and contact form submission
 - `assets/prooflix-logo.svg` – full wordmark logo
-- `assets/prooflix-products-film.mp4` (with `.vtt` captions and poster) – the one-minute film
-- `film/` – source of the film: `voice-60/make.mjs` records the narration with the open-source Kokoro voice (bf_emma, speed 0.92), `render.mjs` renders the MP4 (and, with `SMALL=1`, the lighter `-mobile.mp4` served to phones)
+- `assets/prooflix-film.mp4` and `assets/prooflix-film-mobile.mp4` (captions and poster are `assets/prooflix-products-film.vtt` and `-poster.jpg`) – the one-minute film
+- `film/` – source of the film: `voice-60/make.mjs` records the narration with the open-source Kokoro voice (bf_emma, speed 0.92), `render.mjs` renders a master MP4, and `encode.swift` turns it into `assets/prooflix-film.mp4` (1920x1080, 2200000 bit/s) and `assets/prooflix-film-mobile.mp4` (1280x720, 900000 bit/s) with Apple's encoder, so iPhones accept them
 - `assets/prooflix-mark.svg` – icon-only mark, also used as `favicon.svg`
 
 No build step. Open `index.html` directly or serve the folder:

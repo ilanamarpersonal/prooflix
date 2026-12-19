@@ -442,10 +442,9 @@ function render(t) {
 window.renderAt = render;
 
 // ---------- MP4 export (WebCodecs + mp4-muxer), called by render.mjs ----------
-window.exportMp4 = async function (BR, voice, small) { // small: 720p in the Main profile, for phones
-  const OW = small ? 1280 : W, OH = small ? 720 : H;
+window.exportMp4 = async function (BR, voice) {
   const { Muxer, ArrayBufferTarget } = window.Mp4Muxer, SR = 48000;
-  const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: OW, height: OH, frameRate: FPS },
+  const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: FPS },
     audio: { codec: 'aac', numberOfChannels: 2, sampleRate: SR }, fastStart: 'in-memory' });
   let err = null; const error = e => { err = e; };
   const off = new OfflineAudioContext(2, SR * DURATION, SR);
@@ -473,7 +472,7 @@ window.exportMp4 = async function (BR, voice, small) { // small: 720p in the Mai
   let peak = 0; for (let c = 0; c < 2; c++) for (const x of mix.getChannelData(c)) peak = Math.max(peak, Math.abs(x));
   for (let c = 0; c < 2; c++) { const d = mix.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= 0.8 / peak; }
   const aenc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error });
-  aenc.configure({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: small ? 96000 : 128000 });
+  aenc.configure({ codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 192000 });
   for (let i = 0; i < mix.length; i += 1024) {
     const n = Math.min(1024, mix.length - i), data = new Float32Array(n * 2);
     data.set(mix.getChannelData(0).subarray(i, i + n), 0); data.set(mix.getChannelData(1).subarray(i, i + n), n);
@@ -482,7 +481,7 @@ window.exportMp4 = async function (BR, voice, small) { // small: 720p in the Mai
   }
   await aenc.flush();
   const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error });
-  enc.configure({ codec: small ? 'avc1.4d401f' : 'avc1.640028', width: OW, height: OH, bitrate: BR, framerate: FPS, avc: { format: 'avc' } });
+  enc.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: BR, framerate: FPS, avc: { format: 'avc' } });
   for (let i = 0; i < DURATION * FPS; i++) {
     render(i / FPS);
     const f = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });

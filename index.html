@@ -294,13 +294,13 @@
       </div>
       <div class="film-frame">
         <video id="film-video" poster="assets/prooflix-products-film-poster.jpg?v=6" controls playsinline preload="metadata" width="1920" height="1080" aria-label="One minute film explaining the Prooflix system flow and its three products">
-          <source src="assets/prooflix-products-film-mobile.mp4?v=1" type="video/mp4" media="(max-width: 720px)">
-          <source src="assets/prooflix-products-film.mp4?v=9" type="video/mp4">
+          <source src="assets/prooflix-film-mobile.mp4" type="video/mp4" media="(max-width: 720px)">
+          <source src="assets/prooflix-film.mp4" type="video/mp4">
           <track kind="captions" src="assets/prooflix-products-film.vtt?v=5" srclang="en" label="English">
         </video>
         <button type="button" class="film-play" id="film-play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Play the film</span></button>
       </div>
-      <p class="film-error" id="film-error" role="status" hidden><span>The film could not start here.</span> <a href="assets/prooflix-products-film-mobile.mp4?v=1">Open the film on its own page</a></p>
+      <p class="film-error" id="film-error" role="status" hidden>The film could not start here. <a href="assets/prooflix-film-mobile.mp4">Open the film on its own page</a> <small></small></p>
       <div class="chapters" role="group" aria-label="Jump to a part of the film">
         <button type="button" data-t="8.2">Ingestion</button>
         <button type="button" data-t="17">Medallion Pipelines</button>
@@ -637,7 +637,7 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=7"></script>
+<script src="js/main.js?v=8"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

@@ -20,9 +20,10 @@
   if (film && filmPlay && filmNote) {
     var label = filmPlay.querySelector('span');
     var slow;
-    function filmFailed() {
+    function filmFailed(reason) {
       clearTimeout(slow);
       label.textContent = 'Play the film';
+      filmNote.querySelector('small').textContent = 'Code: ' + [reason, film.error ? film.error.code : 0, film.networkState, film.readyState].join('-');
       filmNote.hidden = false;
     }
     // must run directly inside the tap: phones refuse to start a film with sound otherwise
@@ -30,11 +31,11 @@
       filmNote.hidden = true;
       label.textContent = 'Loading\u2026';
       clearTimeout(slow);
-      slow = setTimeout(filmFailed, 8000);
+      slow = setTimeout(function () { filmFailed('slow'); }, 8000);
       if (film.error || film.networkState === 3) film.load();
       if (at !== undefined) film.currentTime = at;
       var started = film.play();
-      if (started) started.catch(function (e) { if (e.name !== 'AbortError') filmFailed(); });
+      if (started) started.catch(function (e) { if (e.name !== 'AbortError') filmFailed(e.name); });
     }
     film.controls = false;
     filmPlay.hidden = false;
@@ -50,7 +51,7 @@
     });
     // errors arrive on the last <source>, or on the video itself while it plays
     film.addEventListener('error', function () {
-      if (film.error || film.networkState === 3) filmFailed();
+      if (film.error || film.networkState === 3) filmFailed('error');
     }, true);
   }
   var form = document.getElementById('contact-form');

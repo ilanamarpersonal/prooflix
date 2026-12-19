@@ -1,6 +1,6 @@
 // Renders prooflix-products-film.html in headless Chrome.
 //   MUXER=<path to mp4-muxer.js> node render.mjs out.mp4            the film, with narration
-//   SMALL=1 MUXER=... node render.mjs out-mobile.mp4                the lighter 720p film for phones
+//   then encode.swift turns that into the two files the site serves (see its first lines)
 //   node render.mjs sheet.jpg 2,6,12                                a contact sheet of those seconds
 //   node render.mjs poster.jpg 33                                   one full-size frame
 import http from 'node:http'
@@ -11,7 +11,7 @@ import { spawn } from 'node:child_process'
 
 const dir = import.meta.dirname
 const [out, times] = process.argv.slice(2)
-const bitrate = Number(process.env.BITRATE || (process.env.SMALL ? 0.75e6 : 2.2e6))
+const bitrate = Number(process.env.BITRATE || 14e6)
 const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const voice = JSON.parse(fs.readFileSync(path.join(dir, 'voice-60/voice.json'))).map(v => ({ t: v.t, url: '/voice-60/' + v.file }))
 
@@ -20,7 +20,7 @@ const job = times
      c.width = w * n; c.height = h * Math.ceil(ts.length / n); const x = c.getContext('2d')
      ts.forEach((t, i) => { renderAt(t); x.drawImage(document.getElementById('c'), (i % n) * w, Math.floor(i / n) * h, w, h) })
      body = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86))`
-  : `body = await exportMp4(${bitrate}, ${JSON.stringify(voice)}, ${!!process.env.SMALL})`
+  : `body = await exportMp4(${bitrate}, ${JSON.stringify(voice)})`
 const runner = `<script src="/muxer.js"></script><script type="module">let body, ok = 1
 try { ${job} } catch (e) { ok = 0; body = String(e.stack || e) } await fetch('/done?ok=' + ok, { method: 'POST', body })</script></body>`
 
