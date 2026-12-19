@@ -237,6 +237,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .film-play[hidden] { display: none; }
 .film-play svg { width: 72px; height: 72px; padding: 16px; border-radius: 50%; background: var(--orange); fill: var(--navy); transition: transform 0.15s; }
 .film-play:hover svg { transform: scale(1.06); }
+.section-film video[hidden] { display: none; }
+.film-drawn { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 16px; background: #050B20; pointer-events: none; }
+.film-pause { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 16px; background: none; cursor: pointer; }
+.film-pause[hidden], .film-bar[hidden] { display: none; }
+.film-bar { position: absolute; top: 100%; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding-top: 10px; color: #B4BDD6; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.film-bar input { flex: 1; min-width: 0; height: 24px; margin: 0; accent-color: var(--orange); }
+.film-frame:has(.film-bar:not([hidden])) { margin-bottom: 44px; }
 .film-error { margin-top: 12px; color: #fff; }
 .film-error a { color: var(--amber); text-decoration: underline; }
 .chapters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
