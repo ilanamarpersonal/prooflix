@@ -132,6 +132,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* Hero */
 .hero { padding: 48px 0 72px; }
+.hero-copy h1 { font-size: min(4.1vw, 3rem); white-space: nowrap; }
+.hero-copy .lead { max-width: none; }
+.hero-copy .lead + .lead { margin-top: 16px; }
+.hero-copy .lead strong { display: block; color: var(--navy); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .hero-actions.center { justify-content: center; }
 /* Sections */
@@ -583,8 +587,8 @@ button.demo-bar:hover, button.demo-bar[aria-pressed="true"] { border-color: var(
 @media (max-width: 720px) {
   .section { padding: 60px 0; }
   .hero { padding: 48px 0 40px; }
-  .hero-copy h1 { font-size: min(6.8vw, 2.3rem); white-space: nowrap; }
-  .hero-copy .hero-actions { flex-wrap: nowrap; gap: 8px; }
+  .hero-copy h1 { font-size: min(7.8vw, 2.3rem); white-space: normal; }
+  .hero-copy .hero-actions { gap: 8px; }
   .hero-copy .hero-actions .btn { font-size: clamp(0.66rem, 3.5vw, 0.95rem); padding-left: min(2.6vw, 22px); padding-right: min(2.6vw, 22px); white-space: nowrap; }
   .nav-toggle { display: flex; }
   .site-nav {
