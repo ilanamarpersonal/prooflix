@@ -1,9 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://www.prooflix.com/</loc>
-    <lastmod>2026-12-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-22</lastmod>
+    <image:image>
+      <image:loc>https://www.prooflix.com/assets/og-image.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.prooflix.com/assets/prooflix-studio.jpg</image:loc>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://www.prooflix.com/assets/prooflix-products-film-poster.jpg</video:thumbnail_loc>
+      <video:title>Prooflix system overview in one minute</video:title>
+      <video:description>A one-minute film that follows data from its source to a decision and shows what each Prooflix product does: Ingestion, Medallion Pipelines, Insights &amp; Action, the system layer, installation, studios and export.</video:description>
+      <video:content_loc>https://www.prooflix.com/assets/prooflix-film.mp4</video:content_loc>
+      <video:duration>60</video:duration>
+      <video:publication_date>2026-12-19T00:00:00+00:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
   </url>
 </urlset>

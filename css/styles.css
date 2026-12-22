@@ -622,3 +622,7 @@ button.demo-bar:hover, button.demo-bar[aria-pressed="true"] { border-color: var(
   /* room for the tallest layer, so the page doesn't move when the layers change by themselves */
   [data-demo="pipelines"] .demo-stage { min-height: 388px; }
 }
+.film-transcript { max-width: 46em; margin: 20px auto 0; color: #B4BDD6; font-size: 0.95rem; }
+.film-transcript summary { cursor: pointer; text-align: center; color: #fff; }
+.film-transcript summary:hover { color: var(--amber); }
+.film-transcript p { margin-top: 8px; }

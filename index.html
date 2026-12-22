@@ -12,31 +12,37 @@
     gtag('config', 'G-2PSJWVWRZ0');
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Prooflix – On-Prem Data Platform: Ingestion, Medallion Pipelines, AI Insights</title>
-  <meta name="description" content="Prooflix is an AI-based, on-prem data platform: Ingestion, Medallion Pipelines, and Insights &amp; Action. Connect your AI tools over MCP and use external models. Runs on Kubernetes, in your data center or any cloud.">
+  <title>Prooflix – On-Prem Data Platform with AI on Kubernetes</title>
+  <meta name="description" content="Prooflix is a self-hosted, AI-based data platform on prem: ingestion, medallion pipelines and AI insights on Kubernetes, in your data center or any cloud.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#FFFFFF">
   <link rel="canonical" href="https://www.prooflix.com/">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Prooflix">
-  <meta property="og:title" content="Prooflix – On-Prem Data Platform: Ingestion, Medallion Pipelines, AI Insights">
+  <meta property="og:title" content="Prooflix – On-Prem Data Platform with AI on Kubernetes">
   <meta property="og:description" content="Three products, one complete data platform: Ingestion, Medallion Pipelines, and Insights &amp; Action. Installed on Kubernetes, on-premises or in your cloud.">
   <meta property="og:url" content="https://www.prooflix.com/">
   <meta property="og:image" content="https://www.prooflix.com/assets/og-image.png?v=2">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Prooflix. One complete data platform: Ingestion, Medallion Pipelines, Insights &amp; Action.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Prooflix – On-Prem Data Platform: Ingestion, Medallion Pipelines, AI Insights">
+  <meta name="twitter:title" content="Prooflix – On-Prem Data Platform with AI on Kubernetes">
   <meta name="twitter:description" content="Three products, one complete data platform: Ingestion, Medallion Pipelines, and Insights &amp; Action. Installed on Kubernetes, on-premises or in your cloud.">
   <meta name="twitter:image" content="https://www.prooflix.com/assets/og-image.png?v=2">
+  <meta name="twitter:image:alt" content="Prooflix. One complete data platform: Ingestion, Medallion Pipelines, Insights &amp; Action.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/prooflix-icon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="preload" as="style" href="css/styles.css?v=37">
-  <link rel="stylesheet" href="css/styles.css?v=37">
+  <link rel="preload" as="style" href="css/styles.css?v=38">
+  <link rel="stylesheet" href="css/styles.css?v=38">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -46,7 +52,12 @@
       "@id": "https://www.prooflix.com/#org",
       "name": "Prooflix",
       "url": "https://www.prooflix.com/",
-      "logo": "https://www.prooflix.com/assets/prooflix-logo.svg",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.prooflix.com/assets/prooflix-icon-512.png",
+        "width": 512,
+        "height": 512
+      },
       "description": "Early-stage open project. Not a registered company."
     },
     {
@@ -54,18 +65,59 @@
       "@id": "https://www.prooflix.com/#website",
       "url": "https://www.prooflix.com/",
       "name": "Prooflix",
+      "inLanguage": "en",
       "publisher": {
         "@id": "https://www.prooflix.com/#org"
       }
     },
     {
+      "@type": "WebPage",
+      "@id": "https://www.prooflix.com/#webpage",
+      "url": "https://www.prooflix.com/",
+      "name": "Prooflix – On-Prem Data Platform with AI on Kubernetes",
+      "description": "Prooflix is a self-hosted, AI-based data platform on prem: ingestion, medallion pipelines and AI insights on Kubernetes, in your data center or any cloud.",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://www.prooflix.com/#website" },
+      "about": { "@id": "https://www.prooflix.com/#software" },
+      "primaryImageOfPage": "https://www.prooflix.com/assets/og-image.png?v=2",
+      "video": { "@id": "https://www.prooflix.com/#film" }
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://www.prooflix.com/#film",
+      "name": "Prooflix system overview in one minute",
+      "description": "A one-minute film that follows data from its source to a decision and shows what each Prooflix product does: Ingestion, Medallion Pipelines, Insights & Action, the connection to your AI over MCP, the system layer, installation, studios and export.",
+      "thumbnailUrl": "https://www.prooflix.com/assets/prooflix-products-film-poster.jpg",
+      "uploadDate": "2026-12-19T00:00:00+00:00",
+      "duration": "PT1M",
+      "contentUrl": "https://www.prooflix.com/assets/prooflix-film.mp4",
+      "embedUrl": "https://www.prooflix.com/#film",
+      "inLanguage": "en",
+      "transcript": "Prooflix is one complete data platform, with AI at its core. Three products cover the whole journey. Ingestion brings in your data from databases, files, cloud storage and live streams. Medallion Pipelines turn raw data into real data: bronze, silver, then gold, ready for decisions. With Insights and Action, AI helps you understand your data better: ask in plain words, see what is behind the numbers, and check every answer. Connect your own AI apps over MCP, and their external models work with the same trusted data. One system layer adds real-time observability of the system and your business pipelines, and sends the alerts. Install it on premises, or on any cloud. Build your own studios, and open them any time. Export gold data to ClickHouse, or your own database. Prooflix. Your data, under your roof.",
+      "publisher": { "@id": "https://www.prooflix.com/#org" },
+      "hasPart": [
+        { "@type": "Clip", "name": "Ingestion", "startOffset": 7, "endOffset": 13, "url": "https://www.prooflix.com/?t=7#film" },
+        { "@type": "Clip", "name": "Medallion Pipelines", "startOffset": 13, "endOffset": 21, "url": "https://www.prooflix.com/?t=13#film" },
+        { "@type": "Clip", "name": "Insights & Action", "startOffset": 21, "endOffset": 30, "url": "https://www.prooflix.com/?t=21#film" },
+        { "@type": "Clip", "name": "Your AI over MCP", "startOffset": 30, "endOffset": 37, "url": "https://www.prooflix.com/?t=30#film" },
+        { "@type": "Clip", "name": "System layer", "startOffset": 37, "endOffset": 44, "url": "https://www.prooflix.com/?t=37#film" },
+        { "@type": "Clip", "name": "Installation", "startOffset": 44, "endOffset": 47, "url": "https://www.prooflix.com/?t=44#film" },
+        { "@type": "Clip", "name": "Studios", "startOffset": 47, "endOffset": 50, "url": "https://www.prooflix.com/?t=47#film" },
+        { "@type": "Clip", "name": "Export", "startOffset": 50, "endOffset": 60, "url": "https://www.prooflix.com/?t=50#film" }
+      ]
+    },
+    {
       "@type": "SoftwareApplication",
+      "@id": "https://www.prooflix.com/#software",
       "name": "Prooflix",
       "alternateName": "Prooflix on-prem data platform",
       "keywords": "data platform on prem, on-prem data platform, self-hosted data platform, data ingestion, medallion architecture, Spark pipelines, AI search, MCP, Kubernetes",
       "url": "https://www.prooflix.com/",
       "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Data platform",
       "operatingSystem": "Kubernetes",
+      "image": "https://www.prooflix.com/assets/og-image.png?v=2",
+      "screenshot": "https://www.prooflix.com/assets/prooflix-studio.jpg",
       "description": "AI-based, self-hosted data platform that connects to AI apps and external models over MCP. It has three products, Ingestion, Medallion Pipelines and Insights & Action, with one system layer for users, alerts and real-time observability of the system and business pipelines. Installed on Kubernetes, on-premises or on any major cloud. Early-stage project; some features are in development.",
       "featureList": [
         "Ingestion: Database ingestion",
@@ -336,6 +388,20 @@
         <button type="button" data-t="47.9">Studios</button>
         <button type="button" data-t="50.9">Export</button>
       </div>
+      <details class="film-transcript">
+        <summary>Read the film transcript</summary>
+          <p>Prooflix is one complete data platform, with AI at its core.</p>
+          <p>Three products cover the whole journey.</p>
+          <p>Ingestion brings in your data from databases, files, cloud storage and live streams.</p>
+          <p>Medallion Pipelines turn raw data into real data: bronze, silver, then gold, ready for decisions.</p>
+          <p>With Insights and Action, AI helps you understand your data better: ask in plain words, see what is behind the numbers, and check every answer.</p>
+          <p>Connect your own AI apps over MCP, and their external models work with the same trusted data.</p>
+          <p>One system layer adds real-time observability of the system and your business pipelines, and sends the alerts.</p>
+          <p>Install it on premises, or on any cloud.</p>
+          <p>Build your own studios, and open them any time.</p>
+          <p>Export gold data to ClickHouse, or your own database.</p>
+          <p>Prooflix. Your data, under your roof.</p>
+      </details>
     </div>
   </section>
 
@@ -714,7 +780,7 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=16"></script>
+<script src="js/main.js?v=17"></script>
 <script src="js/demos.js?v=2"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>

@@ -1,0 +1,23 @@
+# Prooflix
+
+> Prooflix is a self-hosted, AI-based data platform on prem. It installs on Kubernetes, in your own data center or on any major cloud (AWS, Azure, Google Cloud), and is made of three products wrapped by one system layer. It is an early-stage project looking for design partners; some features are still in development.
+
+## Products
+
+- Ingestion: brings data in from databases (including change data capture), files and shared folders, cloud storage and Kafka streams, on a schedule or continuously, with load history.
+- Medallion Pipelines: turn raw data into trusted data in bronze, silver and gold layers, processed with Spark. Pipelines as code, sub-pipelines, schedules and API triggers, retries, run history, AI help with failures, a SQL editor and catalog.
+- Insights & Action: AI search in plain words using Claude through your own account, an MCP connection for your own AI apps and external models, an object model, fast search, rules that act automatically, insight digests, studios, metrics and lineage.
+- System layer: user management, real-time observability of the system and business pipelines, and alerts by email, Slack, Microsoft Teams or webhook.
+
+## Key facts
+
+- Tables are kept in the open Delta format. Gold data can be exported to the built-in ClickHouse database, to your own database, or as files.
+- No per-user licences, no per-workspace fees and no compute markup: you run it on hardware you already have.
+- AI only sees the data types an admin opens to it; sensitive values are always hidden.
+- Installed with a Helm chart or Terraform.
+
+## Links
+
+- [Home page](https://www.prooflix.com/): all features, the one-minute film, installation, cost model and FAQ
+- [FAQ](https://www.prooflix.com/#faq)
+- [Ask for a demo](https://www.prooflix.com/#contact)

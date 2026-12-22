@@ -62,7 +62,10 @@
     }
     film.controls = false;
     filmPlay.hidden = false;
-    filmPlay.addEventListener('click', function () { startFilm(); });
+    // A link such as /?t=21#film (search results show these as key moments) starts the film there.
+    var cue = Number(new URLSearchParams(location.search).get('t'));
+    cue = cue > 0 && cue < 60 ? cue : undefined;
+    filmPlay.addEventListener('click', function () { startFilm(cue); cue = undefined; });
     document.querySelectorAll('.chapters button').forEach(function (b) {
       b.addEventListener('click', function () { startFilm(Number(b.dataset.t)); });
     });

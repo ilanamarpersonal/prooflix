@@ -26,11 +26,19 @@ Then visit http://localhost:8765.
 ## SEO
 
 The page ships with a keyword title and description, canonical and Open Graph tags,
-JSON-LD structured data (Organization, WebSite, SoftwareApplication, FAQPage), an FAQ
-section, `robots.txt`, `sitemap.xml` and `assets/og-image.png`.
+JSON-LD structured data (Organization, WebSite, WebPage, SoftwareApplication, VideoObject
+with chapter clips and transcript, FAQPage), an FAQ section, a visible film transcript,
+`robots.txt`, `sitemap.xml` (with image and video entries), `llms.txt` for AI search,
+`site.webmanifest`, PNG icons (`assets/prooflix-icon-*.png`, `assets/apple-touch-icon.png`;
+Google needs a raster logo), `404.html` and `assets/og-image.png`. `vercel.json` sends
+`X-Robots-Tag: noindex` for `film/` and the Search Console verification file.
+
+Key moments: `/?t=21#film` cues the film at 21 s (`js/main.js`). If the film or its
+chapters change, update the VideoObject clips and transcript in `index.html` and the
+video entry in `sitemap.xml`.
 
 All absolute URLs point to `https://www.prooflix.com` (the apex and http variants redirect there). If the domain ever changes,
-replace that base URL in `index.html`, `robots.txt`, `sitemap.xml` and `sitemap.txt`,
+replace that base URL in `index.html`, `robots.txt`, `sitemap.xml`, `sitemap.txt` and `llms.txt`,
 then submit the sitemap in Google Search Console.
 
 ## Contact form
