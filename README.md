@@ -11,6 +11,7 @@ wrapped by one system layer. It installs on Kubernetes, on-premises or on any ma
 - `css/styles.css` – styles, white background, navy/orange palette taken from the logo
 - `js/main.js` – mobile menu toggle, film chapters, footer year and contact form submission
 - `js/consent.js` – cookie banner; loads Google Analytics only after the visitor accepts, and holds the Analytics ID
+- `assets/fonts/` – the Inter typeface (Latin and extended Latin) and its licence, served from this site instead of Google Fonts
 - `assets/prooflix-logo.svg` – full wordmark logo
 - `assets/prooflix-film.mp4` and `assets/prooflix-film-mobile.mp4` (captions and poster are `assets/prooflix-products-film.vtt` and `-poster.jpg`) – the one-minute film
 - `assets/prooflix-film-voice.wav` – its sound alone (`afconvert -f WAVE -d LEI16 assets/prooflix-film.mp4 /tmp/film.wav`, then `afconvert -f WAVE -d LEI16@24000 -c 1 -m 0 /tmp/film.wav assets/prooflix-film-voice.wav`; in one step it clips), for phones that refuse video files: there `js/main.js` draws the film live from `film/prooflix-products-film.html`
