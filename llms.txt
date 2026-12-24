@@ -1,6 +1,6 @@
 # Prooflix
 
-> Prooflix is a self-hosted, AI-based data platform on prem. It installs on Kubernetes, in your own data center or on any major cloud (AWS, Azure, Google Cloud), and is made of three products wrapped by one system layer. It is an early-stage project looking for design partners; some features are still in development.
+> Prooflix is a self-hosted, AI-based data platform on prem. It installs on Kubernetes, in your own data center or on any major cloud (AWS, Azure, Google Cloud), and is made of three products wrapped by one system layer. It is an early-stage project looking for design partners, and the features described here work today.
 
 ## Products
 

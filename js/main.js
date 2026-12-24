@@ -218,6 +218,8 @@
       }).then(function (r) { return r.json(); }).then(function (res) {
         if (res && res.success) {
           form.reset();
+          // Count the request in Google Analytics, without any of the visitor's details.
+          if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', { form_id: 'contact-form' });
           setStatus('Thanks, your request was sent. We will reply by email to arrange the demo.', 'ok');
         } else {
           setStatus((res && res.message) || 'Something went wrong. Please try again.', 'err');

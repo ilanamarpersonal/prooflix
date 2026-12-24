@@ -7,6 +7,7 @@ wrapped by one system layer. It installs on Kubernetes, on-premises or on any ma
 ## Structure
 
 - `index.html` – the single page (diagram, film, features by product, installation, studios, export, why, cost, FAQ, contact)
+- `privacy.html` – what the site collects and which services process it; update it when a service is added or removed
 - `css/styles.css` – styles, white background, navy/orange palette taken from the logo
 - `js/main.js` – mobile menu toggle, film chapters, footer year and contact form submission
 - `assets/prooflix-logo.svg` – full wordmark logo
@@ -42,6 +43,8 @@ replace that base URL in `index.html`, `robots.txt`, `sitemap.xml`, `sitemap.txt
 then submit the sitemap in Google Search Console.
 
 ## Contact form
+
+A successful submission sends a `generate_lead` event to Google Analytics, with no visitor details.
 
 The `#contact` section posts to [Web3Forms](https://web3forms.com) in the background, so
 submitting never opens the visitor's mail client. Messages are delivered to
