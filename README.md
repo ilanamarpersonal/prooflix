@@ -50,7 +50,7 @@ A successful submission sends a `generate_lead` event to Google Analytics, with 
 
 The `#contact` section posts to [Web3Forms](https://web3forms.com) in the background, so
 submitting never opens the visitor's mail client. Messages are delivered to
-`prooflix.admin@gmail.com`.
+`sales@prooflix.com`.
 
 The access key is already set in the hidden `access_key` input in `index.html`. To rotate it,
 create a new key for that address at https://web3forms.com and replace the value.
