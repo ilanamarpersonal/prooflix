@@ -580,6 +580,24 @@ button.demo-bar:hover, button.demo-bar[aria-pressed="true"] { border-color: var(
 .footer-links a { white-space: nowrap; }
 .footer-links a:hover { color: var(--orange-deep); }
 .text-link { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.link-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
+.link-button:hover { color: var(--orange-deep); }
+.legal .link-button { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.consent {
+  position: fixed;
+  z-index: 30;
+  left: 16px; bottom: 16px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 36px rgba(11, 24, 63, 0.18);
+  font-size: 0.92rem;
+}
+.consent:focus { outline: none; }
+.consent-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.consent-actions .btn { border-color: var(--navy); }
 .text-link:hover { color: var(--orange-deep); }
 .legal { max-width: 760px; }
 .legal-logo { display: inline-block; margin-bottom: 32px; }
