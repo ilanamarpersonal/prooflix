@@ -19,5 +19,9 @@
 ## Links
 
 - [Home page](https://www.prooflix.com/): all features, the one-minute film, installation, cost model and FAQ
+- [Data ingestion](https://www.prooflix.com/data-ingestion): Bring databases, files, cloud storage and Kafka streams into your own lakehouse. Self-hosted data ingestion with change data capture, on Kubernetes.
+- [Medallion pipelines](https://www.prooflix.com/medallion-pipelines): Build bronze, silver and gold pipelines with Spark and YAML on your own Kubernetes. What medallion architecture is, and how Prooflix runs it on-premises.
+- [AI and MCP](https://www.prooflix.com/ai-data-platform-mcp): Ask questions of your own data in plain words, and connect AI apps and agents over MCP. An admin decides what AI can read, and people approve each action.
+- [Self-hosted vs SaaS](https://www.prooflix.com/self-hosted-vs-saas-data-platform): Compare self-hosted and SaaS data platforms on cost, data location, lock-in and operations, and see which one fits your team.
 - [FAQ](https://www.prooflix.com/#faq)
 - [Ask for a demo](https://www.prooflix.com/#contact)

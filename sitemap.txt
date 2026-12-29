@@ -1,2 +1,6 @@
 https://www.prooflix.com/
 https://www.prooflix.com/privacy
+https://www.prooflix.com/data-ingestion
+https://www.prooflix.com/medallion-pipelines
+https://www.prooflix.com/ai-data-platform-mcp
+https://www.prooflix.com/self-hosted-vs-saas-data-platform

@@ -4,7 +4,7 @@
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://www.prooflix.com/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <image:image>
       <image:loc>https://www.prooflix.com/assets/og-image.png</image:loc>
     </image:image>
@@ -24,5 +24,21 @@
   <url>
     <loc>https://www.prooflix.com/privacy</loc>
     <lastmod>2026-12-24</lastmod>
+  </url>
+  <url>
+    <loc>https://www.prooflix.com/data-ingestion</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://www.prooflix.com/medallion-pipelines</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://www.prooflix.com/ai-data-platform-mcp</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://www.prooflix.com/self-hosted-vs-saas-data-platform</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
 </urlset>

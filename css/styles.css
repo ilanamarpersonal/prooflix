@@ -671,3 +671,20 @@ button.demo-bar:hover, button.demo-bar[aria-pressed="true"] { border-color: var(
 .film-transcript summary { cursor: pointer; text-align: center; color: #fff; }
 .film-transcript summary:hover { color: var(--amber); }
 .film-transcript p { margin-top: 8px; }
+
+/* Topic pages */
+.topic-hero h1 { max-width: 18em; font-size: clamp(2rem, 4.6vw, 3rem); }
+.topic-hero .demo { margin-top: 44px; }
+.crumbs { margin-bottom: 20px; font-size: 0.9rem; color: var(--muted); }
+.crumbs a { text-decoration: underline; text-underline-offset: 3px; }
+.topic { max-width: 860px; }
+.topic .features, .topic .list, .topic .compare { margin-top: 28px; }
+.topic .compare .list { margin-top: 0; }
+.more { margin-top: 14px; }
+@media (max-width: 1000px) and (min-width: 721px) {
+  body:has(.topic-hero) .site-nav { gap: 16px; }
+  body:has(.topic-hero) .site-nav a { font-size: 0.86rem; white-space: nowrap; }
+}
+@media (max-width: 860px) and (min-width: 721px) {
+  body:has(.topic-hero) .site-nav a:nth-last-child(2) { display: none; } /* still in the footer */
+}

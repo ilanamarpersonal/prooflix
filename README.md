@@ -6,7 +6,8 @@ wrapped by one system layer. It installs on Kubernetes, on-premises or on any ma
 
 ## Structure
 
-- `index.html` – the single page (diagram, film, features by product, installation, studios, export, why, cost, FAQ, contact)
+- `data-ingestion.html`, `medallion-pipelines.html`, `ai-data-platform-mcp.html`, `self-hosted-vs-saas-data-platform.html` – topic pages for search, each with its own title, description, breadcrumb and FAQ data; list new ones in `sitemap.xml`, `sitemap.txt` and `llms.txt`, and link them from `index.html`
+- `index.html` – the home page (diagram, film, features by product, installation, studios, export, why, cost, FAQ, contact)
 - `privacy.html` – what the site collects and which services process it; update it when a service is added or removed
 - `css/styles.css` – styles, white background, navy/orange palette taken from the logo
 - `js/main.js` – mobile menu toggle, film chapters, footer year and contact form submission
