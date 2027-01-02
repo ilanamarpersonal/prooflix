@@ -178,6 +178,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   align-items: center;
   margin: 40px 0 0;
 }
+.section-map .map { margin-top: 0; }
 .map-side p { font-weight: 600; font-size: 0.9rem; color: var(--navy); text-align: center; margin-bottom: 10px; }
 .map-side ul { display: grid; gap: 8px; }
 .map-side li {
